@@ -1,6 +1,6 @@
 {
   "name": "ekwo-os",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "Install and operate Ekwo OS on your own Supabase project: npx ekwo-os init.",
   "keywords": [
     "accounting",
@@ -50,7 +50,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@ekwo-ai/core": "^0.34.0",
+    "@ekwo-ai/core": "^0.36.0",
     "postgres": "^3.4.5"
   }
 }

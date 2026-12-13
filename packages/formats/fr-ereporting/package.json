@@ -1,6 +1,6 @@
 {
   "name": "@ekwo-ai/fr-ereporting",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "France's e-reporting (flow 10 of the DGFiP external specifications): the transaction data and the payment data of a period, as the XML of the published schema, with every business rule of the specification the file breaks named by its own code. Zero dependencies.",
   "keywords": [
     "e-reporting",

@@ -247,6 +247,7 @@ once the list is whole; every row comes on exactly one page.
 | `matching_difference_options` | The reasons a difference may be booked for, with the account the pack gives for each, and the company's tolerance |
 | `aged_balance` | What is still owed, bucketed by age, read from the ledger |
 | `owed_on_documents` | What customers still owe on their invoices, and what is owed on suppliers' invoices, per side and currency: how many invoices are posted and not paid in full, what is left to pay on them and the part past its due date — the foot of the list of unpaid invoices, read from the documents where `aged_balance` reads the ledger |
+| `document_counts` | How many documents of each type and status are dated in each month of a period — a quote's or an order's quote status, `cancelled`, `overdue` for an invoice owed past its due date as `owed_on_documents` counts it, the payment state otherwise — and how many distinct customers the sale invoices posted in each month name, 0 in a month with none; drafts are in no row. The period defaults to the financial year that holds today, to today. Needs schema 0.36.0 |
 | `currency_revaluation` | What a close on a day would revalue: the receivables, payables and bank accounts still open in a foreign currency, at the closing rate recorded for that day, with the currencies that have none |
 | `subledger` | A receivable or payable account read contact by contact: per contact the balance brought forward, the debit and credit of the period, the closing balance, the lines of the period and those still open, the lines naming nobody in a row of their own; and the control of each account — its trial balance figures, the sum of its contacts and the difference, the lines naming nobody. `account_code` for one account, every receivable and payable account otherwise. Needs schema 0.26.0 |
 | `vat_return` | The boxes for a period, summed from the ledger |
@@ -342,7 +343,7 @@ startup to know which: `fixed_assets_list`, `fixed_assets_create`,
 `crm_card`, `crm_contact_vcard`, `crm_segments`, `crm_board`, `crm_deal_of_document`, `crm_timeline`, `crm_upsert_card`,
 `crm_log_activity`, `crm_join_segment`, `crm_leave_segment`, `crm_open_deal`,
 `crm_move_deal`, `crm_attach_document`, `crm_detach_document`, `contracts_list`, `contracts_card`, `contracts_upsert`,
-`contracts_schedule`, `contracts_issue_due`, `contracts_deadlines`,
+`contracts_schedule`, `contracts_issue_due`, `contracts_deadlines`, `contracts_counts`, `contracts_recurring_revenue`,
 `contracts_amend`, `contracts_from_template`. A module may offer prompts too, under the same prefix:
 `tax_review_year`, `crm_morning_review`. A module that is
 not installed is not offered. When the project does not expose a module's schema yet, the tool says

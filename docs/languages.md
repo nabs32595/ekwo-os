@@ -1,10 +1,11 @@
 # Languages
 
-Each person reads your books in their own language. A Belgian company keeps
-its books in French, in Dutch or in German; its accountant reads the chart of
-accounts in one of them, and the National Bank expects the annual accounts in
-the one the company files in. Ekwo gives every reader the whole screen in the
-language they choose, so a firm can hand it to any client.
+Each person reads your books in their own language. A company of a country
+with several official languages keeps its books in one of them; its
+accountant reads the chart of accounts in another, and the administration
+expects the annual accounts in the one the company files in. Ekwo gives every
+reader the whole screen in the language they choose, so a firm can hand it to
+any client.
 
 Ekwo OS keeps two things apart. **What a program identifies things by is
 English and never changes.** **What a person reads is data, and exists in as
@@ -206,9 +207,9 @@ account type, the rate, the box and the formula are identical in every
 language; only the wording changes. If a label would only be correct under a
 different rule, the pack is wrong in the original too: open an issue for it.
 
-**Use the official wording where a country publishes one.** Several do: the
-Belgian minimum chart of accounts exists in four languages, the Belgian VAT
-return boxes in three, the models of the National Bank in four. Cite the source
+**Use the official wording where a country publishes one.** Several do: a
+chart of accounts, the boxes of a VAT return or the models of the annual
+accounts, published in each official language of the country. Cite the source
 in `packs/<cc>/i18n/README.md`. Where no administration publishes one — there
 is no official English plan comptable général — use the wording the profession
 uses, and say so.

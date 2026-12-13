@@ -14,7 +14,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, installedModules, type Backend } from '../../packages/mcp/src/index.js';
-import { asUser, freshDatabase, one } from '../helpers/db.js';
+import { asUser, freshDatabase, one, rows } from '../helpers/db.js';
 import { newCompany, newContact } from '../helpers/factory.js';
 import { backendFor, record } from './helpers.js';
 
@@ -84,7 +84,9 @@ describe('the contracts toolset', () => {
   it('is offered where ekwo.modules carries contracts, under its prefix, and not otherwise', async () => {
     expect(await installedModules(backend)).toContain('contracts');
     const names = (await client.listTools()).tools.map((tool) => tool.name);
-    expect(names.filter((name) => name.startsWith('contracts_')).length).toBe(8);
+    expect(names.filter((name) => name.startsWith('contracts_')).length).toBe(10);
+    expect(names).toContain('contracts_counts');
+    expect(names).toContain('contracts_recurring_revenue');
     const without = await connect(['budgets']);
     const offered = (await without.listTools()).tools.map((tool) => tool.name);
     expect(offered.filter((name) => name.startsWith('contracts_'))).toEqual([]);
@@ -168,10 +170,105 @@ describe('the contracts toolset', () => {
     expect(await call('contracts_list', { company_id: companyId, limit: 2 })).toMatchObject({ count: 2, truncated: false });
   });
 
+  it('counts the contracts and the customers under contract, as the function does, over the period asked', async () => {
+    const counted = await call('contracts_counts', { company_id: companyId, from: '2026-03-01', to: '2026-04-30' });
+    expect(counted).toMatchObject({ period: { from: '2026-03-01', to: '2026-04-30' }, available: true });
+    const direct = await asUser(db, ownerId, () =>
+      rows(
+        db,
+        `select month::text, period_from::text, period_to::text, aggregate, direction, state, amount
+           from contracts.counts_by_month($1, '2026-03-01', '2026-04-30')`,
+        [companyId],
+      ),
+    );
+    expect(counted['counts']).toEqual(direct);
+    // CTR-1 runs through 2026 for its one customer.
+    const inForce = (counted['counts'] as { aggregate: string; direction: string; month: string | null; amount: number }[])
+      .filter((row) => row.aggregate === 'contacts_in_force' && row.direction === 'sale')
+      .map((row) => row.amount);
+    expect(inForce).toEqual([1, 1]);
+  });
+
+  it('reads the financial year that holds today, to today, when no period is given', async () => {
+    const counted = await call('contracts_counts', { company_id: companyId });
+    expect((counted['period'] as { to: string }).to).toBe(new Date().toISOString().slice(0, 10));
+  });
+
+  it('answers absent, never an error, where the module of this database does not count yet', async () => {
+    const definition = (
+      await one<{ definition: string }>(
+        db,
+        `select pg_get_functiondef('contracts.counts_by_month(uuid, date, date)'::regprocedure) as definition`,
+      )
+    ).definition;
+    await db.query(`drop function contracts.counts_by_month(uuid, date, date)`);
+    try {
+      expect(await call('contracts_counts', { company_id: companyId, from: '2026-03-01', to: '2026-04-30' })).toMatchObject({
+        available: false,
+        counts: [],
+      });
+    } finally {
+      await db.query(definition);
+      await db.query(`grant execute on function contracts.counts_by_month(uuid, date, date) to authenticated, service_role`);
+    }
+  });
+
+  it('reads the recurring revenue of the contracts as the function does, on the day asked', async () => {
+    const read = await call('contracts_recurring_revenue', { company_id: companyId, on: '2026-04-30' });
+    expect(read).toMatchObject({ on: '2026-04-30', available: true });
+    const direct = await asUser(db, ownerId, () =>
+      rows(
+        db,
+        `select month::text, period_from::text, period_to::text, aggregate, currency_code, amount::text
+           from contracts.recurring_revenue($1, '2026-04-30')`,
+        [companyId],
+      ),
+    );
+    // The same rows; an amount compared as the figure it is, however the transport writes its decimals.
+    const figures = (found: Record<string, unknown>[]): Record<string, unknown>[] => found.map((row) => ({ ...row, amount: Number(row['amount']) }));
+    expect(figures(read['revenue'] as Record<string, unknown>[])).toEqual(figures(direct as Record<string, unknown>[]));
+    // CTR-1 invoices Hosting at 120 a month: 1 440 a year, in the company's currency.
+    const day = (read['revenue'] as { month: string | null; aggregate: string; currency_code: string; amount: unknown }[]).find(
+      (row) => row.month === null && row.aggregate === 'annual_recurring_revenue' && row.currency_code === currency,
+    );
+    expect(Number(day?.amount)).toBe(1440);
+  });
+
+  it('reads the recurring revenue today when no day is given, and answers absent where the function is not there', async () => {
+    const today = await call('contracts_recurring_revenue', { company_id: companyId });
+    expect(today['on']).toBe(
+      (await one<{ today: string }>(db, `select current_date::text as today`)).today,
+    );
+    const definition = (
+      await one<{ definition: string }>(
+        db,
+        `select pg_get_functiondef('contracts.recurring_revenue(uuid, date)'::regprocedure) as definition`,
+      )
+    ).definition;
+    await db.query(`drop function contracts.recurring_revenue(uuid, date)`);
+    try {
+      expect(await call('contracts_recurring_revenue', { company_id: companyId })).toMatchObject({
+        available: false,
+        revenue: [],
+      });
+    } finally {
+      await db.query(definition);
+      await db.query(`grant execute on function contracts.recurring_revenue(uuid, date) to authenticated, service_role`);
+    }
+  });
+
   it('hands the schema\'s refusals to the model under their own names', async () => {
     await expect(
       call('contracts_upsert', { company_id: companyId, number: 'CTR-1', patch: { colour: 'blue' } }),
     ).rejects.toThrow(/contracts_unknown_field/);
+    // Ending a contract asks for the day it ended, from the tool as from the function.
+    await expect(
+      call('contracts_upsert', {
+        company_id: companyId,
+        number: 'CTR-4',
+        patch: { contact_id: customerId, name: 'Ended', kind: 'service', direction: 'sale', state: 'terminated', starts_on: '2026-01-01' },
+      }),
+    ).rejects.toThrow(/contracts_end_date_needed: contract CTR-4 is terminated without the day it ended/);
     await expect(
       call('contracts_from_template', {
         company_id: companyId,

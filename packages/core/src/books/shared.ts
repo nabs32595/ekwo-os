@@ -215,3 +215,16 @@ export async function idsByCode(
   return found;
 }
 
+/**
+ * A function of a module's schema absent from the database: PostgREST's `PGRST202`
+ * or Postgres's `42883`, by code where the route keeps it, by its sentence
+ * where it does not. A module's migrations are not counted by
+ * `ekwo_schema_version()`, so a read a module added later is found missing by
+ * this, and answered as absent rather than as an error.
+ */
+export function functionAbsent(error: unknown, fn: string): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  const message = error instanceof Error ? error.message : String(error);
+  if (!message.includes(fn)) return false;
+  return code === 'PGRST202' || code === '42883' || /could not find the function|function [^(\s]+\(.*\) does not exist|PGRST202|42883/i.test(message);
+}

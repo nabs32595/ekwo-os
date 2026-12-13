@@ -45,6 +45,7 @@ const READ_TOOLS = [
   'matching_difference_options',
   'aged_balance',
   'owed_on_documents',
+  'document_counts',
   'currency_revaluation',
   'subledger',
   'vat_return',

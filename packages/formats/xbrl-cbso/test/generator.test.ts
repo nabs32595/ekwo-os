@@ -160,3 +160,19 @@ describe('input validation', () => {
     expect(() => generateCbsoXbrl({ ...exampleInput, entityNumber: '0123456748' }, { validate: false })).not.toThrow();
   });
 });
+
+describe('namespaces', () => {
+  // The fixture of the demo company reported 9905 (dim:spu) and the file
+  // carried `spu:m1` with no `xmlns:spu`: Arelle, loading the NBB taxonomy
+  // 26.0.15, rejected the context. Every prefix the taxonomy uses is declared.
+  it('declares every prefix the m01-f template writes', async () => {
+    const { NAMESPACES } = await import('../src/index.js');
+    const prefixes = new Set<string>();
+    for (const fact of CBSO_26_M01F.facts) {
+      for (const qname of [fact.elem, ...Object.keys(fact.dims), ...Object.values(fact.dims)]) {
+        prefixes.add(qname.slice(0, qname.indexOf(':')));
+      }
+    }
+    expect([...prefixes].filter((p) => !(p in NAMESPACES))).toEqual([]);
+  });
+});

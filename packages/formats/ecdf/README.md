@@ -80,6 +80,28 @@ Three things about it that an example does not show:
   behind authentication, so the field types here come from the published
   example and the printed forms.
 
+## Validated against
+
+**The published schema, unmodified**: `eCDF_file_v2.0-XML_schema.xsd`, as
+downloaded from the address above on 12 December 2026 (SHA-256
+`4e82a3e1e34b885bd829bfe09f16405d8bcc77fe3168745369b5dc758c72e466`), with
+**`xmlschema` 4.3.2**, the Python XSD 1.0 processor, which evaluates the
+`[\P{Cc}]+` pattern libxml2 cannot — so the caveat above does not apply to
+this run.
+
+| File | Result |
+|---|---|
+| The golden year of the Luxembourg pack (`packs/lu/golden/scenario.json`), replayed through Ekwo OS, `ec_sales_list()` → `generateEcdf()`, fourth quarter: `TVA_LICT` and `TVA_PSIT` in one envelope | valid, 0 errors |
+
+Two copies of the file, each broken on purpose — `FileReference` removed, a
+declarer `VATNbr` the schema's pattern refuses — were rejected by the same
+run, so the validator was reading the schema and not passing everything.
+
+What the schema cannot say, and was not checked: which field identifiers a
+form `type` admits, which the eCDF server checks on submission. eCDF's test
+platform is reached with a LuxTrust or eID login; a person with one submits
+the file there and reads the receipt.
+
 ## Amounts and numbers
 
 **A comma, never a point** — not even as a thousands separator. Up to two

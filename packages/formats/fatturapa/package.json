@@ -1,0 +1,60 @@
+{
+  "name": "@ekwo-ai/fatturapa",
+  "version": "0.36.0",
+  "description": "Italy's FatturaPA in TypeScript: the XML file of an invoice or a credit note the Sistema di Interscambio (SdI) clears — FPR12 to a private party, FPA12 to a public administration — from a posted document, with its SdI file name and every check of the SdI's published list it breaks, named by its SdI error code. Zero dependencies.",
+  "keywords": [
+    "fatturapa",
+    "fattura-elettronica",
+    "sdi",
+    "sistema-di-interscambio",
+    "agenzia-delle-entrate",
+    "italy",
+    "e-invoice",
+    "einvoice",
+    "fpr12",
+    "fpa12",
+    "invoice",
+    "xml"
+  ],
+  "license": "MIT",
+  "author": "Ekwo AI",
+  "homepage": "https://github.com/Ekwo-ai/ekwo-os/tree/main/packages/formats/fatturapa#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ekwo-ai/ekwo-os.git",
+    "directory": "packages/formats/fatturapa"
+  },
+  "bugs": {
+    "url": "https://github.com/Ekwo-ai/ekwo-os/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.3",
+    "xmllint-wasm": "^5.3.0"
+  }
+}

@@ -33,8 +33,8 @@ reports. Every module lives here, beside it.
    rest).
 4. **A module does its own grants.** `public` gets them from Supabase; a schema
    a migration created gets nothing.
-5. **A country is data.** No module names one. What Belgium decides is in
-   `packs/be/<section>.json` and compiles into `supabase/seed/modules/<section>/`.
+5. **A country is data.** No module names one. What a country decides is in
+   `packs/<cc>/<section>.json` and compiles into `supabase/seed/modules/<section>/`.
 6. **The registry is a table.** The last statement of a module's first
    migration writes its row into `ekwo.modules` (`public.modules` in the files
    published before 0.23.0, read as `ekwo.` by whoever applies them — see

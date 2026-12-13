@@ -22,8 +22,16 @@ const formatsDir = join(repoRoot, 'packages', 'formats');
  *
  * A brick missing from this list fails too. Adding one is a decision, and this
  * is where it is written down.
+ *
+ * A brick may depend on another brick, and on no other part of this
+ * repository, where its format is an extension of the other's: the Spanish
+ * invoice of the AEAT is EN 16931 in UBL with what annex I of Orden
+ * HAC/1028/2026 adds, and everything it shares with Peppol BIS Billing 3.0 is
+ * `@ekwo-ai/peppol-ubl`'s rather than a second copy of it. Such a brick is
+ * imported by its published name only, and only where it is listed here.
  */
 const ALLOWED_DEPENDENCIES: Record<string, readonly string[]> = {
+  '@ekwo-ai/aeat-ubl': ['@ekwo-ai/peppol-ubl'],
   '@ekwo-ai/xbrl-cbso': [],
   '@ekwo-ai/fec': [],
   '@ekwo-ai/factur-x': ['pdf-lib'],
@@ -40,6 +48,7 @@ const ALLOWED_DEPENDENCIES: Record<string, readonly string[]> = {
   '@ekwo-ai/verifactu': [],
   '@ekwo-ai/fr-ereporting': [],
   '@ekwo-ai/myinvois': [],
+  '@ekwo-ai/fatturapa': [],
   '@ekwo-ai/camt053': [],
   '@ekwo-ai/coda': [],
   '@ekwo-ai/cfonb120': [],
@@ -136,13 +145,14 @@ describe('the format libraries are bricks, not parts of the core', () => {
     expect(guilty).toEqual([]);
   });
 
-  it('lets none of them import the core, the schema or another brick', async () => {
+  it('lets none of them import the core, the schema or another brick it does not extend', async () => {
     const guilty: string[] = [];
     for (const brick of await bricks()) {
+      const extended = (ALLOWED_DEPENDENCIES[brick.name] ?? []).filter((name) => name.startsWith('@ekwo-ai/'));
       for (const file of brick.files) {
         for (const specifier of importsOf(await readFile(file, 'utf8'))) {
           const where = `${brick.name}/${relative(brick.dir, file)}`;
-          if (specifier.startsWith('@ekwo-ai/')) {
+          if (specifier.startsWith('@ekwo-ai/') && !extended.includes(specifier)) {
             guilty.push(`${where}: imports ${specifier}`);
             continue;
           }

@@ -27,6 +27,7 @@
  xmlns:rsn="http://www.nbb.be/be/fr/cbso/dict/dom/rsn"
  xmlns:rst="http://www.nbb.be/be/fr/cbso/dict/dom/rst"
  xmlns:spec="http://www.nbb.be/be/fr/cbso/dict/dom/spec"
+ xmlns:spu="http://www.nbb.be/be/fr/cbso/dict/dom/spu"
  xmlns:sts="http://www.nbb.be/be/fr/cbso/dict/dom/sts"
  xmlns:typ="http://www.nbb.be/be/fr/cbso/dict/dom/typ"
  xmlns:cct-enum="http://www.nbb.be/be/fr/cbso/26.0/enum/cct-enum"

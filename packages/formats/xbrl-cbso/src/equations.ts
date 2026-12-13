@@ -54,10 +54,13 @@ export const ABRIDGED_IDENTITIES: readonly Identity[] = [
   { total: '9905', terms: [plus('9904'), plus('789'), minus('689')] },
   // Appropriation
   { total: '9906', terms: [plus('9905'), plus('14P')] },
-  // Fixed assets: net book value = acquisition value − depreciation
+  // Fixed assets, as the assertions of `m01-f-legal-formula.xml` (taxonomy
+  // 26.0.15) write them: acquisition value, plus revaluation surpluses for
+  // tangible assets, minus depreciation; for financial assets, minus amounts
+  // written down and uncalled amounts as well.
   { total: '21', terms: [plus('8059'), minus('8129')] },
-  { total: '22/27', terms: [plus('8199'), minus('8329')] },
-  { total: '28', terms: [plus('8395')] },
+  { total: '22/27', terms: [plus('8199'), plus('8259'), minus('8329')] },
+  { total: '28', terms: [plus('8395'), plus('8455'), minus('8525'), minus('8555')] },
 ];
 
 /**

@@ -138,7 +138,7 @@ the annual summary, is not transcribed.
 ### E-invoicing, SII and VERI*FACTU
 
 Three different obligations. The first is an e-invoicing profile the core
-cannot write yet; the third is a fiscalisation regime the core chains.
+writes; the third is a fiscalisation regime the core chains.
 
 | Obligation | Text | Who, and from when |
 |---|---|---|
@@ -146,7 +146,14 @@ cannot write yet; the third is a fiscalisation regime the core chains.
 | **SII** — invoice records sent to the Agencia Tributaria within four days | Real Decreto 596/2016; Reglamento del IVA, art. 62.6 | Everyone on a monthly return, since 1 July 2017; optional for others |
 | **VERI*FACTU** — certified invoicing software | Real Decreto 1007/2023, as amended by Real Decreto-ley 15/2025 | Corporate income taxpayers before 1 January 2027, everyone else before 1 July 2027 |
 
-`einvoicing.profile` is `aeat-ubl`, the UBL invoice of the public solution (annex I of Orden HAC/1028/2026). No brick writes it yet: the core refuses to issue by that name (`format_without_brick`) rather than write something else in its place, as it does for `ksef-fa3` in the Polish pack. The identifier scheme is `9920`, the Agencia Tributaria's NIF, for both the party and the VAT number.
+`einvoicing.profile` is `aeat-ubl`, the UBL invoice of the public solution (annex I of Orden HAC/1028/2026), written by [`@ekwo-ai/aeat-ubl`](../../packages/formats/aeat-ubl/) from the annex, the AEAT's business rules of annex I (version 0.1, 19 November 2026) and its list of business errors, published on its developers' portal; the brick's README lists what it checks and what it does not. The identifier scheme is `9920`, the Agencia Tributaria's NIF, for both the party and the VAT number.
+
+What the books of this pack do not give the file, and the file therefore reports rather than invents:
+
+- **Why a credit note corrects** (`R1` to `R4`, list L2.A of the annex): the article of the Ley 37/1992 a *factura rectificativa* is issued under is not recorded on the document, so a credit note issued from the books names `SPFE-CORE-51` until its header carries `rectification_type`.
+- **The regime key of a line** (list L3A) is `01`, the general regime, or `02` for an export: the special regimes (cash accounting, the equivalence surcharge, travel agencies, second-hand goods, groups of entities) are not in this pack, as *What is not here* says above.
+- **The equivalence surcharge** is one tax per line in the core, and the annex wants a group of IVA and a group of the surcharge: the brick writes and checks it when it is given both, and this pack carries no surcharge tax to give it.
+- **The province** of a party in Spain is the company's and the contact's `region`, which the annex makes mandatory (BR-ES-9, BR-ES-11).
 
 **VERI*FACTU is `einvoicing.fiscalisation`.** Every invoice the software
 issues leaves a *registro de facturación*, chained to the previous one, and

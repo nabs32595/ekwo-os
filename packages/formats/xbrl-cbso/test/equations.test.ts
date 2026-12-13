@@ -55,3 +55,21 @@ describe('checkBnbEquations', () => {
     expect(checkBnbEquations(values, { tolerance: 0.001 })).toHaveLength(1);
   });
 });
+
+describe('the fixed-asset identities of the NBB taxonomy', () => {
+  // Arelle, running the formula linkbase of the NBB taxonomy 26.0.15, reads
+  // va_03.01.0_0040 as 22/27 = 8199 + 8259 - 8329, and 28 as
+  // 8395 + 8455 - 8525 - 8555. The identities here had left out the
+  // revaluation surpluses and the write-downs, so a consistent annex failed.
+  it('counts the revaluation surpluses of tangible assets', () => {
+    expect(
+      checkBnbEquations({ '22/27': { n: 130 }, '8199': { n: 100 }, '8259': { n: 50 }, '8329': { n: 20 } }),
+    ).toEqual([]);
+  });
+
+  it('counts the write-downs and uncalled amounts of financial assets', () => {
+    expect(
+      checkBnbEquations({ '28': { n: 60 }, '8395': { n: 100 }, '8455': { n: 10 }, '8525': { n: 30 }, '8555': { n: 20 } }),
+    ).toEqual([]);
+  });
+});

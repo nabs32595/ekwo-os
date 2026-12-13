@@ -12,7 +12,10 @@ Each package here:
 - is **MIT**, with its own `LICENSE` file, so you can use it anywhere,
   including inside other software;
 - **stands alone**: it imports nothing from the core — not `@ekwo-ai/core`,
-  not the schema, not another library;
+  not the schema, not another library — except, for a format that extends
+  another, the brick of the format it extends, by its published name
+  (`aeat-ubl` is EN 16931 in UBL with what a Spanish order adds, and builds on
+  `peppol-ubl` rather than copy it);
 - declares the **flat row shapes** it reads or returns in its own types, so any
   book-keeping system that can produce those columns can use it;
 - reports what does not add up in `violations[]`, and leaves the correction to
@@ -42,6 +45,7 @@ it.
 | Package | Format |
 |---|---|
 | [`peppol-ubl`](peppol-ubl/) | Peppol BIS Billing 3.0 (UBL 2.1), with participant identifiers checked offline |
+| [`aeat-ubl`](aeat-ubl/) | The Spanish B2B invoice of the AEAT public solution (Orden HAC/1028/2026, annex I): EN 16931 in UBL, built on `peppol-ubl` |
 | [`factur-x`](factur-x/) | Factur-X and ZUGFeRD: EN 16931 CII XML, embedded in and extracted from a PDF/A-3 |
 
 **Electronic invoices cleared before they are issued.** An administration that
@@ -52,6 +56,7 @@ administration returns belong to the host:
 | Package | Format |
 |---|---|
 | [`myinvois`](myinvois/) | The Malaysian MyInvois e-Invoice of LHDNM (UBL 2.1, JSON or XML): invoices, credit, debit and refund notes, the supplier's or self-billed |
+| [`fatturapa`](fatturapa/) | The Italian FatturaPA (schema 1.2.4, specifications 1.5) the Sistema di Interscambio clears: invoices and credit notes, FPR12 or FPA12, named under the SdI convention, with every check of the SdI's list (2.1) the file breaks by its error code |
 
 **Invoicing records, written.** An administration that wants every invoice
 recorded as it is issued, chained to the one before, gets the record from the

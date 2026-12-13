@@ -13,7 +13,7 @@
 
 import { BooksError, type Backend, type Row } from '../books/backend.js';
 import { amountIn, money } from '../books/format.js';
-import { cutAt } from '../books/shared.js';
+import { cutAt, functionAbsent } from '../books/shared.js';
 
 /** The schema the module lives in, and the code of `public.modules`. */
 export const CRM_SCHEMA = 'crm';
@@ -392,18 +392,6 @@ export async function crmDetachDocument(
     p_document_id: args.document_id,
   });
   return { link };
-}
-
-/**
- * A function of the schema absent from the database: PostgREST's `PGRST202`
- * or Postgres's `42883`, by code where the route keeps it, by its sentence
- * where it does not.
- */
-function functionAbsent(error: unknown, fn: string): boolean {
-  const code = (error as { code?: unknown } | null)?.code;
-  const message = error instanceof Error ? error.message : String(error);
-  if (!message.includes(fn)) return false;
-  return code === 'PGRST202' || code === '42883' || /could not find the function|function [^(\s]+\(.*\) does not exist|PGRST202|42883/i.test(message);
 }
 
 /**

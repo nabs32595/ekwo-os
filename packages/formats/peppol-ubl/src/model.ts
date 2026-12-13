@@ -54,6 +54,38 @@ export interface PartyModel {
     country: string | null;
   } | null;
   contact: { phone: string | null; email: string | null } | null;
+  /**
+   * The `cac:PartyTaxScheme` groups, where an extension of the standard writes
+   * them otherwise than as the one VAT identifier (BT-31) — a tax
+   * registration identifier (BT-32) under a national scheme, say. Absent, the
+   * VAT identifier is written, and only it.
+   */
+  taxSchemes?: readonly PartyTaxSchemeModel[];
+}
+
+/** One `cac:PartyTaxScheme`: an identifier, the scheme it is written in, the tax it registers for. */
+export interface PartyTaxSchemeModel {
+  companyId: string;
+  /** The `schemeID` attribute of `cbc:CompanyID`, where the extension asks for one. */
+  schemeId: string | null;
+  /** `cac:TaxScheme/cbc:ID`: `VAT`, or the name a national extension gives another registration. */
+  taxScheme: string;
+}
+
+/** One `cac:AdditionalItemProperty` of a line (BG-32): a name, a value, and the qualifier an extension adds. */
+export interface ItemPropertyModel {
+  name: string;
+  value: string;
+  qualifier: string | null;
+}
+
+/** One `cac:AdditionalDocumentReference` (BG-24) an extension of the standard writes. */
+export interface AdditionalDocumentModel {
+  id: string;
+  /** `cbc:UUID`, which an extension uses to carry a location or a reference number. */
+  uuid: string | null;
+  typeCode: string | null;
+  description: string | null;
 }
 
 export interface LineModel {
@@ -71,6 +103,8 @@ export interface LineModel {
   /** BT-148 and BT-147, written only where a discount stands between the two prices. */
   grossPrice: Decimal | null;
   priceDiscount: Decimal | null;
+  /** BG-32, where an extension of the standard writes item properties. Absent, none is written. */
+  properties?: readonly ItemPropertyModel[];
 }
 
 export interface SubtotalModel {
@@ -86,8 +120,16 @@ export interface SubtotalModel {
 
 export interface DocumentModel {
   kind: 'Invoice' | 'CreditNote';
-  /** BT-3, UNTDID 1001: 380 for an invoice, 381 for a credit note. */
-  typeCode: '380' | '381';
+  /**
+   * BT-3, UNTDID 1001: 380 for an invoice, 381 for a credit note, as this
+   * package builds the model. An extension that corrects an invoice with an
+   * invoice writes its own code here (384, a corrected invoice).
+   */
+  typeCode: string;
+  /** `cbc:CopyIndicator`, where an extension of the standard asks for it. Absent, it is not written. */
+  copyIndicator?: boolean;
+  /** BG-24, where an extension of the standard writes additional documents. Absent, only the project of a credit note is. */
+  additionalDocuments?: readonly AdditionalDocumentModel[];
   number: string;
   issueDate: string;
   dueDate: string | null;
@@ -105,7 +147,11 @@ export interface DocumentModel {
     date: string | null;
     address: { line1: string | null; city: string | null; postalCode: string | null; country: string | null } | null;
   } | null;
-  payment: { meansCode: string; reference: string | null; iban: string | null; bic: string | null } | null;
+  /**
+   * BG-16. `accountScheme` is the `schemeID` of the account identifier
+   * (BT-84), where an extension asks for one; absent, none is written.
+   */
+  payment: { meansCode: string; reference: string | null; iban: string | null; bic: string | null; accountScheme?: string } | null;
   /** An account or a reference was given with no code to file it under, so nothing was written. */
   paymentWithoutMeans: boolean;
   paymentTerms: string | null;

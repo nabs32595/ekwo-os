@@ -185,7 +185,11 @@ export function checkFec(lines: readonly FecLine[]): FecViolation[] {
   return violations;
 }
 
-/** The whole file as a string. Write it out as UTF-8 or ISO-8859-15. */
+/**
+ * The whole file as a string. Write it out with {@link encodeFec}: a
+ * JavaScript string is UTF-16, and the specification names the character
+ * sets the bytes may be in.
+ */
 export function generateFec(lines: readonly FecLine[], options: FecOptions = {}): string {
   const opts = { ...DEFAULTS, ...options };
   const sep = opts.fieldSeparator;
@@ -227,6 +231,80 @@ export function generateFec(lines: readonly FecLine[], options: FecOptions = {})
   }
 
   return out.join(opts.newline) + opts.newline;
+}
+
+/** The character sets {@link encodeFec} writes. */
+export type FecEncoding = 'iso-8859-15' | 'utf-8';
+
+/**
+ * The eight positions where ISO 8859-15 differs from ISO 8859-1, by character.
+ * Every other code point below 256 is the same byte in both.
+ */
+const LATIN9_EXTRA: ReadonlyMap<string, number> = new Map([
+  ['\u20AC', 0xa4], // €
+  ['\u0160', 0xa6], // Š
+  ['\u0161', 0xa8], // š
+  ['\u017D', 0xb4], // Ž
+  ['\u017E', 0xb8], // ž
+  ['\u0152', 0xbc], // Œ
+  ['\u0153', 0xbd], // œ
+  ['\u0178', 0xbe], // Ÿ
+]);
+const LATIN1_REPLACED = new Set([0xa4, 0xa6, 0xa8, 0xb4, 0xb8, 0xbc, 0xbd, 0xbe]);
+
+/**
+ * Typography a label often carries and ISO 8859-15 does not have, written as
+ * the plain character a reader sees in its place. Nothing else is rewritten.
+ */
+const TYPOGRAPHY: ReadonlyMap<string, string> = new Map([
+  ['\u2010', '-'], // hyphen
+  ['\u2011', '-'], // non-breaking hyphen
+  ['\u2012', '-'], // figure dash
+  ['\u2013', '-'], // en dash
+  ['\u2014', '-'], // em dash
+  ['\u2018', "'"],
+  ['\u2019', "'"],
+  ['\u201C', '"'],
+  ['\u201D', '"'],
+  ['\u2026', '...'],
+  ['\u2009', ' '], // thin space
+  ['\u202F', ' '], // narrow no-break space
+]);
+
+/**
+ * The bytes of a file {@link generateFec} wrote.
+ *
+ * Article A. 47 A-1 of the Livre des procédures fiscales lets the file be in
+ * ASCII, ISO 8859-15 or EBCDIC, and ISO 8859-15 is the default here. A dash
+ * or a curly quote outside that set — a label typed in a word processor — is
+ * written as its plain equivalent; any other character outside it is refused
+ * by name, because replacing it would change what the books say. `utf-8` is
+ * there for a reader that asks for it.
+ */
+export function encodeFec(file: string, encoding: FecEncoding = 'iso-8859-15'): Uint8Array {
+  if (encoding === 'utf-8') return new TextEncoder().encode(file);
+  const bytes: number[] = [];
+  for (const char of file) {
+    const plain = TYPOGRAPHY.get(char);
+    if (plain !== undefined) {
+      for (const p of plain) bytes.push(p.charCodeAt(0));
+      continue;
+    }
+    const extra = LATIN9_EXTRA.get(char);
+    if (extra !== undefined) {
+      bytes.push(extra);
+      continue;
+    }
+    const code = char.codePointAt(0) as number;
+    if (code < 0x100 && !LATIN1_REPLACED.has(code)) {
+      bytes.push(code);
+      continue;
+    }
+    throw new FecError(
+      `U+${code.toString(16).toUpperCase().padStart(4, '0')} (${char}) is not in ISO 8859-15; correct the label or write the file in UTF-8`,
+    );
+  }
+  return Uint8Array.from(bytes);
 }
 
 /**

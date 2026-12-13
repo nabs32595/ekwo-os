@@ -77,6 +77,44 @@ export function generatePeppolUbl(input: PeppolUblInput, options: PeppolUblOptio
   };
 }
 
+// --- extending -------------------------------------------------------------
+//
+// A national specification that extends EN 16931 in UBL — a CIUS or an
+// extension a tax administration publishes — shares everything above with
+// Peppol BIS Billing 3.0: how the books become the model, how the model is
+// printed in the order of the schema, and the rules of the standard. A writer
+// of such a specification builds the model here, adds or restricts what its
+// specification says, prints it with its own identifiers, and keeps from
+// `check()` the rules of the standard (every code that is not `PEPPOL-`).
+
+export { buildModel } from './model.js';
+export type {
+  AdditionalDocumentModel,
+  DocumentModel,
+  ItemPropertyModel,
+  LineModel,
+  PartyModel,
+  PartyTaxSchemeModel,
+  SubtotalModel,
+} from './model.js';
+export { check } from './rules.js';
+export { writeUbl, type Specification } from './ubl.js';
+export {
+  type Decimal,
+  ZERO,
+  abs,
+  add,
+  compare,
+  equal,
+  formatDecimal,
+  isZero,
+  multiply,
+  parseDecimal,
+  roundXPath,
+  subtract,
+  sum,
+} from './decimal.js';
+
 // --- reading ---------------------------------------------------------------
 
 export { readUbl } from './read.js';

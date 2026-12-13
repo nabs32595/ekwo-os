@@ -398,6 +398,19 @@ export const SCHEMA_FEATURES = {
     columns: [],
     functions: ['portfolio_lines'],
   },
+  /**
+   * The documents of a company counted month by month by type and status,
+   * and the customers invoiced in each month
+   * (`20261212070000_documents_are_counted_by_month`). Below it,
+   * `document_counts_by_month()` — the MCP server's `document_counts` — is
+   * refused by name; the list of documents still answers it, counted by
+   * whoever reads it.
+   */
+  document_counts: {
+    since: '0.36.0',
+    columns: [],
+    functions: ['document_counts_by_month'],
+  },
 } as const satisfies Record<string, { since: string; columns: readonly string[]; functions: readonly string[] }>;
 
 export type SchemaFeature = keyof typeof SCHEMA_FEATURES;

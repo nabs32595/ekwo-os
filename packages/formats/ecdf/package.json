@@ -1,6 +1,6 @@
 {
   "name": "@ekwo-ai/ecdf",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "The Luxembourg eCDF XML interface file (v2.0) in TypeScript, with the four recapitulative statement forms it carries. Zero dependencies.",
   "keywords": [
     "ecdf",

@@ -49,6 +49,61 @@ knowing when you read a file:
 An extract that is not a whole financial year gets no opening lines: it is an
 extract of movements, and `fecFileName` is built from a year end.
 
+## Writing the bytes
+
+`generateFec()` returns a string; `encodeFec()` turns it into the bytes of the
+file. Article A. 47 A-1 of the Livre des procédures fiscales lets the file be
+in ASCII, ISO 8859-15 or EBCDIC, so ISO 8859-15 is the default:
+
+```ts
+import { encodeFec } from '@ekwo-ai/fec';
+
+await writeFile(name, encodeFec(generateFec(lines)));          // ISO 8859-15
+await writeFile(name, encodeFec(generateFec(lines), 'utf-8')); // when a reader asks for it
+```
+
+A dash, a curly quote or a thin space outside ISO 8859-15 — what a label typed
+in a word processor carries — is written as its plain equivalent. Any other
+character outside the set is refused by name, because a replacement would
+change what the books say.
+
+## Validated against
+
+**The DGFiP's own tester could not run here.** *Test Compta Demat*, the
+checker the Direction générale des finances publiques publishes for the FEC
+([page of the tool](https://www.economie.gouv.fr/dgfip/outil-test-des-fichiers-des-ecritures-comptables-fec),
+version 1.00.10b on 12 December 2026), is distributed for Windows only. Its
+source, released under the CeCILL 2.1 licence (version 1_00_04, as
+[mirrored on GitHub](https://github.com/pommedeterresautee/Test-Compta-Demat)),
+is a Perl/Tk desktop application that loads the file into PostgreSQL through
+a graphical dialogue, and does not run without one.
+
+**So the file was checked against the specification**, on 12 December 2026:
+article A. 47 A-1 of the Livre des procédures fiscales as
+[BOI-CF-IOR-60-40-20](https://bofip.impots.gouv.fr/bofip/9028-PGP.html/identifiant%3DBOI-CF-IOR-60-40-20-20131213)
+describes it, with the controls the tester's source applies to a flat file —
+the name `<SIREN>FEC<AAAAMMJJ>.txt`, a tab or `|` separator, the eighteen
+headers in order, the same number of fields on every line, `JournalCode`,
+`EcritureNum`, `EcritureDate`, `CompteNum`, `EcritureLib`, `Debit`, `Credit`
+and `ValidDate` filled, a `CompteNum` that starts with three digits, dates
+`AAAAMMJJ` between 1900 and 2099, numeric amounts, never a debit and a credit
+on one line, a `DateLet` beside every `EcritureLet`, every entry balanced and
+on one date, nothing after the closing date — and every character in
+ISO 8859-15. The check was a script run from outside this repository.
+
+| File | Result |
+|---|---|
+| The golden year of the French pack (`packs/fr/golden/scenario.json`), replayed through Ekwo OS, `fec_lines()` → `generateFec()` → `encodeFec()`: 51 lines, 18 entries | no error |
+
+The first run wrote the file in UTF-8, and one account label of the pack
+carries an em dash (U+2014), which ISO 8859-15 does not have. `encodeFec()`
+was added for it, with the tests that would have caught it
+(`test/fec.test.ts`, *encodeFec*).
+
+What is still open: a run of *Test Compta Demat* itself, on Windows, on that
+file. It takes the file name above, the closing date, the category
+(BIC, IS, BNC or BA) and the chart; its report is the evidence.
+
 ## Reading one back
 
 `readFec()` goes the other way: the file this package writes, and the one any

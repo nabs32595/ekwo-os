@@ -1,7 +1,7 @@
 # Country packs
 
 A country pack gives your company the rules of its country as data you can
-read and check. Everything Belgium or France adds to Ekwo — a chart of
+read and check. Everything a country adds to Ekwo — a chart of
 accounts, journals, VAT codes, the accounts each of them posts to, the boxes
 of the periodic return — is a set of files under `packs/<cc>/`, compiled into
 one SQL seed that is committed. A pack holds data only: the format has no

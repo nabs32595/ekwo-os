@@ -227,6 +227,9 @@ reach and whether you may write; without that box ticked, you read.
 | Trial balance, the lines of an account, a journal | `ekwo balance [--from <date>] [--to <date>]`, `ekwo ledger [<account>] [--from …]`, `ekwo journal [<journal>] [--from …]` | `trial_balance`, `general_ledger`, `journal_book` |
 | What customers still owe, by days overdue | `ekwo aged [--payable] --at <date>` | `aged_balance` |
 | What customers still owe on their unpaid invoices, and what is owed to suppliers on theirs | — | `owed_on_documents` |
+| How many documents of each type and status, and how many customers invoiced, month by month (drafts left out; the financial year to today when no period is given) | — | `document_counts` |
+| How many contracts and customers in each contract state, and how many customers under contract month by month (module `contracts`) | — | `contracts_counts` |
+| The annual and monthly recurring revenue of the sale contracts in force, per currency, today and at the end of each of the last twelve months — a projection from the contracts, not revenue in the books (module `contracts`) | — | `contracts_recurring_revenue` |
 | What is overdue, customers and suppliers, in every company of the portfolio | — | `portfolio_overview` |
 | The result by project, cost centre or site | `ekwo analytic report --axis <code> [--from …] [--to …]` | `list_analytic_axes`, `analytic_report` |
 | A whole posted document given to a project, a cost centre or a site, on its ledger lines | — | `set_document_analytics` |

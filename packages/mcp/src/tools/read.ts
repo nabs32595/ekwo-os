@@ -724,6 +724,35 @@ export async function owedOnDocuments(
   };
 }
 
+export const DocumentCountsInput = z.object({
+  company_id: companyId,
+  from: periodFrom('First day of the period; its month is the first one counted.'),
+  to: periodTo('Last day of the period; its month is the last one counted.'),
+});
+
+/**
+ * The documents of a company counted month by month, by type and status, and
+ * the customers invoiced in each month, from `document_counts_by_month()`:
+ * the figures a steering screen draws, counted by the database rather than by
+ * whoever reads the list.
+ */
+export async function documentCounts(
+  backend: Backend,
+  args: z.infer<typeof DocumentCountsInput> & { from: string; to: string },
+): Promise<unknown> {
+  const rows = await backend.rpc<Record<string, unknown>>('document_counts_by_month', {
+    p_company_id: args.company_id,
+    p_from: args.from,
+    p_to: args.to,
+  });
+  return {
+    period: { from: args.from, to: args.to },
+    counts: rows,
+    note:
+      'One row per month of the period and per thing counted. aggregate documents: the documents dated in the month, one row per doc_type and status — for a quote or an order its quote status (sent, accepted, declined, expired, cancelled); cancelled for a cancelled document; overdue for a posted invoice still owed past its due date, as owed_on_documents counts it; otherwise its payment_state (not_paid is owed and not yet due, partially_paid, paid, overpaid, reversed). The statuses of a type split its documents, none counted twice, and they are read today. Drafts — an invoice not posted, a quote not sent — are in no row. aggregate customers: the distinct contacts of the sale invoices posted in the month, one row every month, 0 where there is none; where the contracts module is on, contracts_counts gives the customers under contract instead. A month with no document has its customers row alone.',
+  };
+}
+
 export const SubledgerInput = z.object({
   company_id: companyId,
   from: periodFrom('First day of the period. The balance brought forward is the one before it.'),

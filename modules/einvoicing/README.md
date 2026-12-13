@@ -329,6 +329,7 @@ call.
 | `peppol-bis-3` | `@ekwo-ai/peppol-ubl` | UBL 2.1, Peppol BIS Billing 3.0 |
 | `factur-x-en16931` | `@ekwo-ai/factur-x` | UN/CEFACT CII D16B, EN 16931 profile |
 | `myinvois` | `@ekwo-ai/myinvois` | UBL 2.1 in its JSON syntax, MyInvois e-Invoice version 1.1 |
+| `fatturapa` | `@ekwo-ai/fatturapa` | FatturaPA XML 1.2 (schema 1.2.4), FPR12 or FPA12, the file the Italian SdI clears |
 
 Every other profile a pack declares is refused by name until its brick exists.
 Adding one is an entry in `EINVOICE_FORMATS` (`packages/core/src/einvoicing/formats.ts`)

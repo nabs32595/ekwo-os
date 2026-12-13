@@ -12,6 +12,7 @@
  xmlns:atc="http://www.nbb.be/be/fr/cbso/dict/dom/atc"
  xmlns:bas="http://www.nbb.be/be/fr/cbso/dict/dom/bas"
  xmlns:bkd="http://www.nbb.be/be/fr/cbso/dict/dom/bkd"
+ xmlns:bnf="http://www.nbb.be/be/fr/cbso/dict/dom/bnf"
  xmlns:cct="http://www.nbb.be/be/fr/cbso/dict/dom/cct"
  xmlns:ctc="http://www.nbb.be/be/fr/cbso/dict/dom/ctc"
  xmlns:cty="http://www.nbb.be/be/fr/cbso/dict/dom/cty"

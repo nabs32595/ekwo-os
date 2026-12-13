@@ -67,7 +67,7 @@ const HEADER = [
 const LINES = [
   'sequence', 'line_type', 'item_name', 'item_description', 'seller_item_identifier',
   'quantity::text', 'unit_code', 'unit_price::text', 'discount_percent::text', 'unit_price_includes_tax',
-  'amount_untaxed::text', 'vat_category', 'vat_rate::text', 'tax_exemption_code', 'attributes',
+  'amount_untaxed::text', 'vat_category', 'vat_rate::text', 'tax_id', 'tax_exemption_code', 'attributes',
 ];
 
 /** What the bricks read of `document_tax_summary`. */

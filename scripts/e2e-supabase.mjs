@@ -103,7 +103,8 @@
  *
  * A run that fails halfway leaves an instance row, so the guard refuses the
  * next one — which is right, and useless while a script is being written. The
- * flag drops the module schemas the installation declares, then `public`, then
+ * flag drops the module schemas the installation declares, then the socle's own
+ * schema, then `public`, then
  * `supabase_migrations`, and recreates `public` with the grants a Supabase
  * project has. It is exactly as destructive as it sounds: everything in the
  * database is gone, and the only thing standing between it and a set of books
@@ -277,6 +278,16 @@ function run(args, env) {
   });
 }
 
+/**
+ * The schema the socle lives in: `ekwo` since 0.22.0, `public` before. Read by
+ * its marker each time this script connects, because `ekwo migrate` from an
+ * older release moves it in the middle of a run.
+ */
+let socle = 'public';
+
+/** What names the socle's schema to PostgREST, on a read and on a write. */
+const profile = () => ({ 'Accept-Profile': socle, 'Content-Profile': socle });
+
 /** PostgREST, as the signed-in person and never as the service role. */
 function api(supabaseUrl, anonKey, token) {
   const headers = {
@@ -287,7 +298,7 @@ function api(supabaseUrl, anonKey, token) {
   const call = async (method, path, body, extra = {}) => {
     const answer = await fetch(`${supabaseUrl}/rest/v1${path}`, {
       method,
-      headers: { ...headers, ...extra },
+      headers: { ...headers, ...profile(), ...extra },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const text = await answer.text();
@@ -332,14 +343,22 @@ async function main() {
     throw new Error(`${cliBin} is not built. Run \`npm run build\` first.`);
   }
 
-  const { connect } = await import(`${repoRoot}packages/cli/dist/index.js`);
+  const { connect: connectTo } = await import(`${repoRoot}packages/cli/dist/index.js`);
+  const { useSocleSchema } = await import(`${repoRoot}packages/cli/dist/socle.js`);
+  const { SOCLE_SCHEMA } = await import(`${repoRoot}packages/core/dist/index.js`);
+  // Every connection of this script reads the socle's tables unqualified, as
+  // the command line does: the socle's schema goes first on its search path.
+  const connect = async (url) => {
+    const client = await connectTo(url);
+    socle = await useSocleSchema(client);
+    return client;
+  };
 
   // ---- The guard, before anything is written ------------------------------
   const db = await connect(dbUrl);
   try {
     const installed = await db.query(
-      `select count(*)::int as n from information_schema.tables
-        where table_schema = 'public' and table_name = 'instance'`,
+      `select (to_regclass('instance') is not null)::int as n`,
     );
     const claimed =
       installed[0]?.n > 0 && (await db.query('select count(*)::int as n from instance'))[0]?.n > 0;
@@ -382,6 +401,7 @@ async function main() {
       // publishable key refused on every table afterwards — which is the step
       // named "the anonymous role reaches no table" further down.
       await db.exec(`
+        drop schema if exists ${SOCLE_SCHEMA} cascade;
         drop schema if exists public cascade;
         drop schema if exists supabase_migrations cascade;
         create schema public;
@@ -395,7 +415,7 @@ async function main() {
         alter default privileges in schema public
           grant all on functions to postgres, anon, authenticated, service_role;
       `);
-      dropped.push('public', 'supabase_migrations');
+      dropped.push(SOCLE_SCHEMA, 'public', 'supabase_migrations');
       results.push({
         name: '--reset emptied the project',
         outcome: 'pass',
@@ -613,7 +633,7 @@ async function main() {
     const refused = [];
     for (const table of ['companies', 'entries', 'entry_lines', 'documents', 'audit_log']) {
       const answer = await fetch(`${supabaseUrl}/rest/v1/${table}?select=id&limit=1`, {
-        headers: { apikey: anonKey },
+        headers: { apikey: anonKey, ...profile() },
       });
       const body = await answer.text();
       if (answer.ok) {
@@ -910,6 +930,7 @@ async function main() {
           apikey: anonKey,
           'X-Ekwo-Api-Key': secret,
           'Content-Type': 'application/json',
+          ...profile(),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
@@ -935,7 +956,7 @@ async function main() {
     // And the same request without the header reaches nothing, because `anon`
     // holds no privilege on any table.
     const anonymous = await fetch(`${supabaseUrl}/rest/v1/companies?select=id`, {
-      headers: { apikey: anonKey },
+      headers: { apikey: anonKey, ...profile() },
     });
     if (anonymous.ok) throw new Error('an anonymous request read `companies`; the grants are wrong');
 

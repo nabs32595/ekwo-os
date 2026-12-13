@@ -1,6 +1,6 @@
 {
   "name": "@ekwo-ai/vat-consignment",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "The Belgian periodic VAT return for Intervat (VATConsignment XML, schema NewTVA-in v0.9) in TypeScript, from the figures a declaration was filed with. Zero dependencies.",
   "keywords": [
     "intervat",

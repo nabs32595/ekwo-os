@@ -72,14 +72,16 @@ import {
   CONTRACT_STATES,
   contractsAmend,
   contractsCard,
+  contractsCounts,
   contractsDeadlines,
   contractsFromTemplate,
   contractsIssueDue,
+  contractsRecurringRevenue,
   contractsList,
   contractsSchedule,
   contractsUpsert,
 } from '@ekwo-ai/core';
-import { companyId, isoDate, listLimit, uuid } from './read.js';
+import { companyId, inPeriod, isoDate, listLimit, periodFrom, periodTo, uuid } from './read.js';
 import type { ToolEffect } from './effect.js';
 
 /** One module's tools, as the loader sees them. */
@@ -1660,7 +1662,7 @@ const CONTRACTS: ModuleToolset = {
         words(CONTRACT_RENEWALS) +
         '; a tacit one needs starts_on and ends_on. A state only moves forward (' +
         words(CONTRACT_STATES) +
-        ') and the last three are final. Dates are YYYY-MM-DD, amounts decimal strings. Any other key is refused, contracts_unknown_field. Ask the user before writing a contract they did not describe, and before moving its state.',
+        ') and the last three are final. Ending a contract (expired, terminated) asks for the day it ended in ends_on, refused otherwise as contracts_end_date_needed: ask the user for it. A contract ended without one before that rule is in force in no month for contracts_counts and contracts_recurring_revenue until it is given its ends_on. Dates are YYYY-MM-DD, amounts decimal strings. Any other key is refused, contracts_unknown_field. Ask the user before writing a contract they did not describe, and before moving its state.',
       input: z.object({
         company_id: companyId,
         number: z.string().min(1).describe('The company\'s own reference for the contract, unique in the company.'),
@@ -1751,11 +1753,53 @@ const CONTRACTS: ModuleToolset = {
       },
     },
     {
+      verb: 'counts',
+      title: 'Contracts and parties, counted',
+      effect: 'read',
+      description:
+        'Every contract of the company counted, none cut. Rows with no month, as the module holds them today: aggregate contracts, how many contracts of each side (direction) are in each state (one of ' +
+        words(CONTRACT_STATES) +
+        '); aggregate contacts, how many distinct parties they name — on the sale side, the customers by contract state. Rows of each month of the period, per side: aggregate contacts_in_force, how many distinct parties have a contract in force on a day of the month, 0 where none — on the sale side, the active customers. A contract is in force from its start, or its signature where it names no start, to its end; a running one (signed, active) with no end or renewed tacitly runs on; one still being agreed (draft, sent, negotiation) or cancelled never was, and one over with no end, or with neither a start nor a signature, is in force in no month. available false: the module of this database does not count yet, so there is nothing to read — say so rather than counting contracts_list. Left out, to is today and from the first day of the financial year that holds to — the period the command line reads too; the answer states the period read. It reads; it changes nothing.',
+      input: z.object({
+        company_id: companyId,
+        from: periodFrom('First day of the period; its month is the first one counted.'),
+        to: periodTo('Last day of the period; its month is the last one counted.'),
+      }),
+      async run(backend, args) {
+        const period = await inPeriod(backend, {
+          company_id: args['company_id'] as unknown as string,
+          from: args['from'] as unknown as string | undefined,
+          to: args['to'] as unknown as string | undefined,
+        });
+        const counted = await inSchema('contracts', () => contractsCounts(backend, period));
+        return { period: { from: period.from, to: period.to }, ...counted };
+      },
+    },
+    {
+      verb: 'recurring_revenue',
+      title: 'Recurring revenue of the contracts',
+      effect: 'read',
+      description:
+        'The annual recurring revenue of the company and its monthly twelfth, read from its sale contracts in force — a projection of what their schedules invoice over twelve months, before tax, not revenue recognised in the books: say so when you give it. On a day, today when none is given: the sum over the schedules of the sale contracts in force that day of quantity × unit_price, brought to twelve months (weekly × 52, monthly × 12, quarterly × 4, yearly × 1). Drafts and contracts still being agreed, cancelled or ended by that day are left out, as are purchase contracts and a schedule that issues only once; a schedule counts from its first period to the end of the period that starts on its until. A price an amendment changes counts from the day the amendment holds from. Per currency, never converted: one set of rows per currency, the company\'s always there, 0 where nothing counts. Rows: aggregate annual_recurring_revenue and monthly_recurring_revenue; with no month, the figure on the day (on); then for the month of that day and each of the twelve before it, the figure at the end of the month, so the first and last monthly rows give the change over twelve months. A contract is in force as contracts_counts reads it. available false: the module of this database does not read it yet — say so rather than adding up schedules yourself. It reads; it changes nothing.',
+      input: z.object({
+        company_id: companyId,
+        on: isoDate.optional().describe('The day the figure is read on. Today when left out.'),
+      }),
+      async run(backend, args) {
+        return inSchema('contracts', () =>
+          contractsRecurringRevenue(backend, {
+            company_id: args['company_id'] as unknown as string,
+            on: args['on'] as unknown as string | undefined,
+          }),
+        );
+      },
+    },
+    {
       verb: 'amend',
       title: 'Record an amendment',
       effect: 'additive',
       description:
-        'Records what changes in a contract and from when, numbered next in its history, with the signed file (attachment_id) and the day it was signed. kind amendment applies its changes now: the fields of the contract by name, and under "schedules" the fields of each schedule, by id — a new unit_price after an indexation, for instance. kind version records another text of the contract with its file and changes nothing. A renewal is written by the module itself on its day. Kinds: ' +
+        'Records what changes in a contract and from when, numbered next in its history, with the signed file (attachment_id) and the day it was signed. kind amendment applies its changes now: the fields of the contract by name, and under "schedules" the fields of each schedule, by id — a new unit_price after an indexation, for instance. kind version records another text of the contract with its file and changes nothing. A renewal is written by the module itself on its day. A change that ends the contract (state expired or terminated) carries its ends_on, the day it ended, or is refused as contracts_end_date_needed. Kinds: ' +
         words(CONTRACT_AMENDMENT_KINDS.filter((kind) => kind !== 'renewal')) +
         '. Confirm the changes with the user before recording them.',
       input: z.object({

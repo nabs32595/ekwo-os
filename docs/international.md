@@ -293,7 +293,10 @@ rest is a host that calls MyInvois — its authentication, and the signature
 version 1.1 asks — and reports back through `record_clearance_submission()`
 and `record_clearance_answer()`. Same family as
 Poland (KSeF), Italy (SdI), Saudi Arabia (ZATCA, phase 2), India (IRN), Mexico
-(CFDI) and Turkey, each a pack that can declare the same block.
+(CFDI) and Turkey, each a pack that can declare the same block — as the
+Italian pack does since 0.4.0, in format `fatturapa`, written by
+`@ekwo-ai/fatturapa`, with `verification` `none`: the SdI delivers or rejects
+the file and the invoice carries no link to it.
 
 **An obligation by size, and a threshold that moves by guideline.** LHDNM
 phased the duty by annual turnover or revenue — above RM100 million from

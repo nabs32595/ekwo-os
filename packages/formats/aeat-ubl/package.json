@@ -1,0 +1,61 @@
+{
+  "name": "@ekwo-ai/aeat-ubl",
+  "version": "0.36.0",
+  "description": "The Spanish B2B electronic invoice of the AEAT public e-invoicing solution (Orden HAC/1028/2026, annex I): EN 16931 in UBL, from a posted document, with every published rule the file breaks named by its identifier. Built on @ekwo-ai/peppol-ubl.",
+  "keywords": [
+    "aeat",
+    "spfe",
+    "factura-electronica",
+    "spain",
+    "ubl",
+    "en16931",
+    "e-invoicing",
+    "einvoice",
+    "invoice",
+    "xml"
+  ],
+  "license": "MIT",
+  "author": "Ekwo AI",
+  "homepage": "https://github.com/Ekwo-ai/ekwo-os/tree/main/packages/formats/aeat-ubl#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ekwo-ai/ekwo-os.git",
+    "directory": "packages/formats/aeat-ubl"
+  },
+  "bugs": {
+    "url": "https://github.com/Ekwo-ai/ekwo-os/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ekwo-ai/peppol-ubl": "^0.36.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.3",
+    "xmllint-wasm": "^5.3.0"
+  }
+}

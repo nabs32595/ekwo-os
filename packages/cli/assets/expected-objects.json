@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "0.34.0",
-  "migration": "20261211070000",
+  "schemaVersion": "0.36.0",
+  "migration": "20261212100000",
   "socle": {
     "schema": "ekwo",
     "tables": [
@@ -5526,6 +5526,10 @@
       {
         "name": "document_amount_paid",
         "arguments": "p_document_id uuid"
+      },
+      {
+        "name": "document_counts_by_month",
+        "arguments": "p_company_id uuid, p_from date, p_to date"
       },
       {
         "name": "document_line_analytics_guard",
@@ -11089,6 +11093,17 @@
           ]
         },
         {
+          "name": "document_counts_by_month",
+          "arguments": "p_company_id uuid, p_from date, p_to date",
+          "anon": [],
+          "authenticated": [
+            "execute"
+          ],
+          "service_role": [
+            "execute"
+          ]
+        },
+        {
           "name": "document_line_analytics_guard",
           "arguments": "",
           "trigger": true,
@@ -15824,12 +15839,20 @@
           "arguments": ""
         },
         {
+          "name": "counts_by_month",
+          "arguments": "p_company_id uuid, p_from date, p_to date"
+        },
+        {
           "name": "from_template",
           "arguments": "p_company_id uuid, p_template_id uuid, p_contact_id uuid, p_number text, p_direction contracts.direction, p_kind contracts.contract_kind, p_starts_on date, p_values jsonb, p_name text"
         },
         {
           "name": "guard_attachment",
           "arguments": ""
+        },
+        {
+          "name": "in_force_span",
+          "arguments": "p_contract contracts.contracts"
         },
         {
           "name": "issue_due",
@@ -15842,6 +15865,10 @@
         {
           "name": "list_templates",
           "arguments": "p_company_id uuid, p_include_inactive boolean"
+        },
+        {
+          "name": "recurring_revenue",
+          "arguments": "p_company_id uuid, p_on date"
         },
         {
           "name": "render",
@@ -16192,6 +16219,17 @@
             "service_role": []
           },
           {
+            "name": "counts_by_month",
+            "arguments": "p_company_id uuid, p_from date, p_to date",
+            "anon": [],
+            "authenticated": [
+              "execute"
+            ],
+            "service_role": [
+              "execute"
+            ]
+          },
+          {
             "name": "from_template",
             "arguments": "p_company_id uuid, p_template_id uuid, p_contact_id uuid, p_number text, p_direction contracts.direction, p_kind contracts.contract_kind, p_starts_on date, p_values jsonb, p_name text",
             "anon": [],
@@ -16209,6 +16247,17 @@
             "anon": [],
             "authenticated": [],
             "service_role": []
+          },
+          {
+            "name": "in_force_span",
+            "arguments": "p_contract contracts.contracts",
+            "anon": [],
+            "authenticated": [
+              "execute"
+            ],
+            "service_role": [
+              "execute"
+            ]
           },
           {
             "name": "issue_due",
@@ -16235,6 +16284,17 @@
           {
             "name": "list_templates",
             "arguments": "p_company_id uuid, p_include_inactive boolean",
+            "anon": [],
+            "authenticated": [
+              "execute"
+            ],
+            "service_role": [
+              "execute"
+            ]
+          },
+          {
+            "name": "recurring_revenue",
+            "arguments": "p_company_id uuid, p_on date",
             "anon": [],
             "authenticated": [
               "execute"

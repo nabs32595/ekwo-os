@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Every prefix the template writes is declared.** `spu`, `bnf` and `gtd`
+  were missing from `NAMESPACES`, so a form reporting 9905 carried `spu:m1`
+  with no `xmlns:spu` and Arelle, on the NBB taxonomy 26.0.15, rejected the
+  context. The generator now refuses a prefix it cannot declare.
+- **`22/27` and `28` add up as the taxonomy says.** `checkBnbEquations`
+  counts the revaluation surpluses (8259) of tangible assets, and the
+  revaluation surpluses, write-downs and uncalled amounts (8455, 8525, 8555)
+  of financial assets, as the formula linkbase of `m01-f` does.
+
 ### Changed
 - **An address names its country.** `PostalAddress.country` is required: an
   address or an administrator without one is refused with

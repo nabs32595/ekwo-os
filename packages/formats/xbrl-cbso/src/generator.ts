@@ -110,6 +110,13 @@ export class XbrlCbso {
       }
       use(f.value);
     }
+    // A prefix written without its declaration is a QName no processor can
+    // resolve: the National Bank's validation rejects the context. Refused
+    // here, by name, rather than dropped from the header.
+    const undeclared = [...usedPrefixes].filter((p) => !(p in NAMESPACES));
+    if (undeclared.length > 0) {
+      throw new Error(`no namespace is declared for the prefix ${undeclared.join(', ')}`);
+    }
     const nsAttrs = Object.entries(NAMESPACES)
       .filter(([p]) => usedPrefixes.has(p))
       .map(([p, uri]) => (p ? ` xmlns:${p}="${uri}"` : ` xmlns="${uri}"`))

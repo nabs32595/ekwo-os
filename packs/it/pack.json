@@ -2,10 +2,10 @@
   "$schema": "https://ekwo.ai/schemas/pack/1.json",
   "country": "IT",
   "name": "Italia",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "schema_min": "20261023124650",
   "seed_sequence": 37,
-  "released_at": "2026-10-23",
+  "released_at": "2026-12-12",
   "certification": {
     "status": "community",
     "sources": [
@@ -87,6 +87,22 @@
         "publisher": "Agenzia delle Entrate",
         "url": "https://www.agenziaentrate.gov.it/portale/aree-tematiche/fatturazione-elettronica",
         "consulted_on": "2026-09-22",
+        "kind": "regulation"
+      },
+      {
+        "key": "fatturapa-formato",
+        "title": "Specifiche tecniche operative del formato della fattura del Sistema di Interscambio (di cui all'allegato A del DM 55/2013), versione 1.5 del 20 novembre 2026, e schema XSD della fattura ordinaria e verso PA, versione 1.2.4",
+        "publisher": "Agenzia delle Entrate — Sistema di Interscambio",
+        "url": "https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/",
+        "consulted_on": "2026-12-12",
+        "kind": "regulation"
+      },
+      {
+        "key": "sdi-specifiche-tecniche",
+        "title": "Specifiche tecniche relative al Sistema di Interscambio (allegato B del DM 55/2013), versione 1.8.5 del 20 novembre 2026, ed Elenco dei controlli effettuati sul file fattura del Sistema di Interscambio, versione 2.1",
+        "publisher": "Agenzia delle Entrate — Sistema di Interscambio",
+        "url": "https://www.fatturapa.gov.it/it/norme-e-regole/DocumentazioneSDI/",
+        "consulted_on": "2026-12-12",
         "kind": "regulation"
       },
       {
@@ -259,12 +275,68 @@
     ]
   },
   "einvoicing": {
-    "profile": null,
-    "mandatory_from": null,
+    "profile": "fatturapa",
+    "mandatory_from": "2019-01-01",
+    "obligation": "mandatory",
     "party_scheme": null,
     "vat_scheme": "0211",
-    "legal_reference": "Legge 27 dicembre 2017, n. 205, art. 1, commi 909-910, che modifica il decreto legislativo 5 agosto 2015, n. 127, art. 1 — dal 1° gennaio 2019 la fattura tra soggetti stabiliti in Italia deve essere emessa esclusivamente in formato elettronico tramite il Sistema di Interscambio (SdI), gestito dall'Agenzia delle entrate, nel formato FatturaPA (provvedimento del Direttore dell'Agenzia delle entrate, allegato A). Non si tratta di uno scambio d'un profilo EN 16931 tra le parti: lo SdI convalida e recapita la fattura, la respinge in caso di scarto, e ne conserva copia — una funzione di clearance dello Stato, non di trasporto. Nessun mattone di packages/formats scrive o convalida oggi una fattura conforme allo SdI: dichiarare un profile affermerebbe il contrario. profile e mandatory_from restano dunque vuoti, come per il Messico e la Spagna (si veda la sezione « From Italy » di docs/international.md), pur essendo l'obbligo italiano pienamente in vigore dal 2019 — a differenza della Spagna, dove l'obbligo B2B non è ancora entrato in vigore. Lo schema 0211 (AGID, rete Peppol italiana) identifica la partita IVA; il Codice Destinatario a sette caratteri con cui un operatore è raggiunto sullo SdI non è un identificatore ISO 6523 e non ha una casella qui",
-    "source": "legge-205-2017"
+    "legal_reference": "Legge 27 dicembre 2017, n. 205, art. 1, commi 909-910, che modifica il decreto legislativo 5 agosto 2015, n. 127, art. 1 — dal 1° gennaio 2019 la fattura tra soggetti stabiliti in Italia è emessa esclusivamente in formato elettronico tramite il Sistema di Interscambio (SdI), gestito dall'Agenzia delle entrate, nel formato FatturaPA. Il profilo fatturapa è il file XML del formato (FormatoTrasmissione FPR12 verso privati, FPA12 verso una pubblica amministrazione), descritto dalle specifiche tecniche operative del formato, versione 1.5 del 20 novembre 2026, e dallo schema XSD versione 1.2.4; lo scrive il mattone @ekwo-ai/fatturapa. Non è uno scambio di un profilo EN 16931 tra le parti: lo SdI controlla il file, lo recapita o lo scarta — una clearance, dichiarata in fiscalisation. Lo schema 0211 (AGID, rete Peppol italiana) identifica la partita IVA, lo schema 0210 il codice fiscale. party_scheme resta vuoto: il Codice Destinatario con cui un soggetto è raggiunto sullo SdI (sette caratteri, sei per l'ufficio di una pubblica amministrazione) e l'indirizzo PEC non sono identificatori ISO 6523; la società e il contatto li portano tra i loro identifiers, con gli schemi SDI, PEC e CF (codice fiscale)",
+    "source": "legge-205-2017",
+    "fiscalisation": {
+      "mandatory_from": "2019-01-01",
+      "format": "fatturapa",
+      "clearance": {
+        "verification": "none",
+        "legal_reference": "Specifiche tecniche relative al Sistema di Interscambio, versione 1.8.5 del 20 novembre 2026, par. 4.5: lo SdI, ricevuto il file, gli assegna un identificativo proprio (IdentificativoSdI) ed effettua i controlli dell'Elenco dei controlli, versione 2.1; se un controllo non è superato invia una notifica di scarto al trasmittente, altrimenti recapita la fattura al destinatario e invia al trasmittente una ricevuta di consegna, o una notifica di mancata consegna. La fattura non porta alcun collegamento né codice QR verso lo SdI (verification none). Una fattura recapitata non si annulla presso lo SdI: si rettifica con una nota di credito (TD04). La notifica di esito committente con cui una pubblica amministrazione accetta o rifiuta entro 15 giorni una fattura FPA12 non è modellata qui",
+        "source": "sdi-specifiche-tecniche"
+      },
+      "submission": {
+        "mode": "realtime",
+        "channel": "authority_service",
+        "legal_reference": "Specifiche tecniche relative al Sistema di Interscambio, versione 1.8.5, par. 2.2 e 3: ogni file (una fattura o un lotto) è trasmesso allo SdI attraverso un canale — PEC, SDICoop (servizio web), SDIFTP, o i servizi web del portale Fatture e Corrispettivi — con un nome IT, identificativo fiscale del trasmittente, «_», progressivo univoco di al più cinque caratteri alfanumerici, «.xml» o «.xml.p7m»",
+        "source": "sdi-specifiche-tecniche"
+      },
+      "tax_attributes": {
+        "IT-S-22": {
+          "fatturapa_regime_fiscale": "RF01"
+        },
+        "IT-S-10": {
+          "fatturapa_regime_fiscale": "RF01"
+        },
+        "IT-S-5": {
+          "fatturapa_regime_fiscale": "RF01"
+        },
+        "IT-S-4": {
+          "fatturapa_regime_fiscale": "RF01"
+        },
+        "IT-S-EXP": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N3.1"
+        },
+        "IT-S-ICG": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N3.2"
+        },
+        "IT-S-ICS": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N2.1"
+        },
+        "IT-S-EXE": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N4"
+        },
+        "IT-S-RC-EDIL": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N6.3"
+        },
+        "IT-S-RC-PULIZIE": {
+          "fatturapa_regime_fiscale": "RF01",
+          "fatturapa_natura": "N6.7"
+        }
+      },
+      "legal_reference": "Legge 27 dicembre 2017, n. 205, art. 1, commi 909-910, e decreto legislativo 5 agosto 2015, n. 127, art. 1, comma 3: fattura elettronica obbligatoria tramite lo SdI dal 1° gennaio 2019. Ogni aliquota zero di vendita porta la sua Natura (elemento 2.2.1.14 e 2.2.2.2 delle specifiche tecniche del formato, versione 1.5): N3.1 esportazioni, N3.2 cessioni intraunionali, N2.1 servizi non soggetti resi a soggetto passivo UE, N4 esenti, N6.3 subappalto nel settore edile, N6.7 prestazioni del comparto edile e settori connessi; i codici generici N2, N3 e N6 non sono più ammessi dal 1° gennaio 2021 (Elenco dei controlli, versione 2.1, codice 00445). Specifiche tecniche operative del formato della fattura del Sistema di Interscambio, versione 1.5 del 20 novembre 2026, elemento 1.2.1.8 <RegimeFiscale>: RF01, regime ordinario, il solo regime che le aliquote e le nature di questo pack descrivono (il regime forfetario, i contribuenti minimi e gli altri regimi speciali non sono modellati, si veda il README)",
+      "source": "fatturapa-formato"
+    }
   },
   "bank": {
     "account_scheme": "iban",

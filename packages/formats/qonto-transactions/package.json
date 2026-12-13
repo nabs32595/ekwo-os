@@ -1,6 +1,6 @@
 {
   "name": "@ekwo-ai/qonto-transactions",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "Reads what the Qonto API answers for one bank account — the account and its transactions — into a bank statement in TypeScript: account, balances and lines, amounts as decimal strings signed by their side, checked against the opening balance the caller declares, and what does not add up. Zero dependencies.",
   "keywords": [
     "qonto",

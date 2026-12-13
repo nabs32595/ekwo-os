@@ -162,6 +162,19 @@ describe('ekwo contracts', () => {
     const refused = await ekwo(['contracts', 'set', 'CTR-7', '--state', 'draft']);
     expect(refused.exitCode).toBe(EXIT_REFUSED);
     expect(refused.error).toMatchObject({ kind: 'refusal', name: 'contracts_state_backwards' });
+
+    // Ending a contract asks for the day it ended: refused without --ends, taken with it.
+    await ekwo([
+      'contracts', 'set', 'CTR-10', '--contact', 'Northwind Trading', '--name', 'Support', '--kind', 'service',
+      '--direction', 'sale', '--state', 'active', '--starts', '2026-01-01',
+    ]);
+    const unended = await ekwo(['contracts', 'set', 'CTR-10', '--state', 'terminated']);
+    expect(unended.exitCode).toBe(EXIT_REFUSED);
+    expect(unended.error).toMatchObject({ kind: 'refusal', name: 'contracts_end_date_needed' });
+    const ended = await ekwo(['contracts', 'set', 'CTR-10', '--state', 'terminated', '--ends', '2026-03-15']);
+    expect(ended.exitCode).toBe(0);
+    expect((ended.data as { contract: Row }).contract).toMatchObject({ state: 'terminated' });
+    expect(String((ended.data as { contract: Row }).contract['ends_on'])).toMatch(/^2026-03-15/);
   });
 
   it('refuses a kind the schema does not have, naming the ones it has', async () => {

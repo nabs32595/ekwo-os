@@ -75,6 +75,32 @@ an amount is dropped, at 0,50 € or more it counts for one. **Negative values
 are allowed** on the DES, unlike on the état récapitulatif of goods, and a
 minoration is declared as one.
 
+## Validated against
+
+**The file specification, since no schema exists.** On 12 December 2026 the
+table of checks of the cahier des charges (section 3.3.3, revision of
+17 September 2014) was transcribed by hand into an XSD, outside this
+repository — the order of the tags, `num_des` 1 to 6 digits and at least 1,
+`num_tvaFr` `FR` + two alphanumerics + nine digits, `mois_des` 01 to 12,
+`an_des` four digits from 2010, `numlin_des` six digits, `valeur` a non-zero
+integer between −9 999 999 999 and 99 999 999 999, `partner_des` 4 to 14
+characters — and the file was validated against it with **`xmlschema`
+4.3.2**.
+
+| File | Result |
+|---|---|
+| The services of the golden year of the French pack (`packs/fr/golden/scenario.json`), replayed through Ekwo OS, `ec_sales_list()` → `generateDes()`, written as one month | valid, 0 errors |
+| The example of section 3.4 of the cahier des charges, as a control of the transcription | valid, 0 errors |
+
+Three copies of the file, each broken on purpose — a zero `valeur`, month 13,
+a three-character `partner_des` — were rejected by the same run.
+
+What a transcription cannot prove is the portal's reading of it: the DES
+service of douane.gouv.fr takes the file behind a professional login and
+answers with an anomaly report, then a summary of what it recorded. A person
+with an account submits the file there; that report is the evidence still
+missing.
+
 ## What it refuses and what it reports
 
 An exception, because it would make the whole file meaningless: a month outside

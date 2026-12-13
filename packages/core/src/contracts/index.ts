@@ -10,7 +10,7 @@
  */
 
 import { BooksError, type Backend, type Row } from '../books/backend.js';
-import { cutAt } from '../books/shared.js';
+import { cutAt, functionAbsent } from '../books/shared.js';
 
 /** The schema the module lives in, and the code of `public.modules`. */
 export const CONTRACTS_SCHEMA = 'contracts';
@@ -206,6 +206,56 @@ export async function contractsDeadlines(
     order: [{ column: 'due_on' }, { column: 'contract_number' }, { column: 'kind' }],
   });
   return { deadlines, count: deadlines.length };
+}
+
+/**
+ * `contracts.counts_by_month()`: the contracts and the distinct parties of
+ * each side by state, as the module holds them today (rows with no month),
+ * and per month of the period the distinct parties with a contract in force
+ * on a day of it — on the sale side, the customers under contract.
+ *
+ * The function came with a migration of the module after 0.34.0, and a
+ * module's migrations are not counted by `ekwo_schema_version()`: where the
+ * database does not have it yet, the read is absent — `available` false and
+ * no row — never an error.
+ */
+export async function contractsCounts(
+  backend: Backend,
+  args: { company_id: string; from: string; to: string },
+): Promise<{ counts: Row[]; available: boolean }> {
+  try {
+    const counts = await call(backend, 'counts_by_month', { p_company_id: args.company_id, p_from: args.from, p_to: args.to });
+    return { counts, available: true };
+  } catch (error) {
+    if (functionAbsent(error, 'counts_by_month')) return { counts: [], available: false };
+    throw error;
+  }
+}
+
+/**
+ * `contracts.recurring_revenue()`: the annual and the monthly recurring
+ * revenue of the sale contracts in force, per currency — a projection of
+ * their schedules, not revenue in the books. With no month, the figure on
+ * the day read (today where none is given); then the figure at the end of
+ * the month of that day and of each of the twelve before it.
+ *
+ * Like `counts_by_month()`, a function of the module that its migrations
+ * brought after 0.34.0: where the database does not have it yet, the read is
+ * absent — `available` false and no row — never an error. `on` answers the
+ * day the database read, where none was asked.
+ */
+export async function contractsRecurringRevenue(
+  backend: Backend,
+  args: { company_id: string; on?: string | undefined },
+): Promise<{ on: string | null; revenue: Row[]; available: boolean }> {
+  try {
+    const revenue = await call(backend, 'recurring_revenue', { p_company_id: args.company_id, p_on: args.on ?? null });
+    const day = revenue.find((row) => row['month'] === null)?.['period_to'];
+    return { on: args.on ?? (typeof day === 'string' ? day : null), revenue, available: true };
+  } catch (error) {
+    if (functionAbsent(error, 'recurring_revenue')) return { on: args.on ?? null, revenue: [], available: false };
+    throw error;
+  }
 }
 
 /** `contracts.amend()`: what changes and from when, applied and numbered in the contract's history. */

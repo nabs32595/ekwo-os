@@ -31,7 +31,7 @@ export const SERVER_NAME = '@ekwo-ai/mcp';
  * `tests/mcp/surface.test.ts` keeps the two equal, so a release that bumps one
  * and forgets the other fails the build.
  */
-export const SERVER_VERSION = '0.34.0';
+export const SERVER_VERSION = '0.36.0';
 
 /** Everything a tool returns: JSON, pretty-printed, as one text block. */
 function ok(payload: unknown): CallToolResult {
@@ -161,7 +161,7 @@ export const PERIOD_READ =
 export const INSTRUCTIONS = [
   'Ekwo OS keeps double-entry books in the user\'s own Postgres. You act as that user: everything you can see and change is what row level security lets them see and change. Amounts are decimal strings ("1210.00"), dates are ISO (2026-06-15), identifiers are uuids.',
   'A first session, in order. (1) list_companies: every other tool takes a company_id from it; an empty list means this user has not been invited to a company yet, and status says who you are acting as. (2) get_company: the financial years and whether each is closed, the lock dates, the journals and the role accounts — a date you book on falls in an open year, after the lock date. (3) list_accounts and the resource ekwo://companies/{companyId}/taxes: a document line names its account and its tax by code, never by rate, because several taxes share a rate; describe_pack says which country pack those codes come from and how far it has been reviewed. (4) search_contacts, then create_contact only if nobody matches, then create_document: a draft with the totals the database computed. Show it to the user. (5) post_document once the user has said yes to that document; record_payment when the money moves. How you may post is the database\'s to hold you to, and status says it: the company\'s agent_posting (in get_company) and the choice the person made for this session. In review, the default, a document is posted only after a person approved that draft as it stands, and post_document is refused with approval_required until then; in autopilot — the company\'s setting, or a session the person started so — you post directly, and every posting is recorded on the audit trail with this session. A company that forbids autopilot refuses it (autopilot_forbidden).',
-  'Reading a tax return: vat_return gives the boxes of a period with their names and amounts, summed from what was posted, and the boxes computed from other boxes; a draft is in no box. Name a report_code only where the country files several declarations. It prepares figures and files nothing — the prompt prepare_vat_return walks through checking them against the ledger. The reports beside it are trial_balance, general_ledger, journal_book (the book of one journal or of all of them, with the totals of each), aged_balance, owed_on_documents (what the unpaid invoices are still owed), subledger (a receivable or payable account contact by contact, with its control against the trial balance), contact_statement (one contact), financial_statement (list_statements first), financial_analysis, the figures a ratio is computed from, and analytic_report, the result of each project, cost centre or site of an analytic axis. The period: a financial year that is over is read whole, from its first day to its last; a year in progress from its first day to today, unless the person asks for another period — which is what a report reads when from and to are left out. Every answer states the period it read.',
+  'Reading a tax return: vat_return gives the boxes of a period with their names and amounts, summed from what was posted, and the boxes computed from other boxes; a draft is in no box. Name a report_code only where the country files several declarations. It prepares figures and files nothing — the prompt prepare_vat_return walks through checking them against the ledger. The reports beside it are trial_balance, general_ledger, journal_book (the book of one journal or of all of them, with the totals of each), aged_balance, owed_on_documents (what the unpaid invoices are still owed), document_counts (the documents of each type and status, and the customers invoiced, month by month), subledger (a receivable or payable account contact by contact, with its control against the trial balance), contact_statement (one contact), financial_statement (list_statements first), financial_analysis, the figures a ratio is computed from, and analytic_report, the result of each project, cost centre or site of an analytic axis. The period: a financial year that is over is read whole, from its first day to its last; a year in progress from its first day to today, unless the person asks for another period — which is what a report reads when from and to are left out. Every answer states the period it read.',
   'Correcting: a posted entry is never deleted or edited. A posted invoice is undone by cancel_document — back to draft where its country allows it and nothing has left, by the credit note that names it otherwise, and it says which — and an entry keyed by hand by reverse_entry. A paid document is unmatched first with unreconcile, and only when the user says so. Ask the user before every post, cancel, reversal, payment or lock.',
   'When the database refuses, the message starts with a name — period_locked, entry_unbalanced, document_total_mismatch, reversal_date_needed — followed by a sentence saying what to do next. Report it to the user and follow that sentence rather than working around it.',
 ].join('\n\n');
@@ -595,6 +595,19 @@ export function buildServer(backend: Backend, options: ServerOptions = {}): McpS
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => guard(() => read.owedOnDocuments(backend, args)),
+  );
+
+  register(
+    'document_counts',
+    {
+      title: 'Documents and customers, counted by month',
+      description:
+        'How many documents of each type and status are dated in each month of a period, and how many distinct customers the sale invoices posted in each month name — the counts a steering screen draws, from the same function. The status of a quote or an order is its quote status, a cancelled document is cancelled, a posted invoice still owed past its due date is overdue as owed_on_documents counts it, any other posted document has its payment state; statuses are read today. Drafts are left out: an invoice not posted, a quote not sent. Where the contracts module is on, the customers under contract are contracts_counts. It reads; it changes nothing.' +
+        ` ${PERIOD_READ}`,
+      inputSchema: read.DocumentCountsInput.shape,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args) => guard(async () => read.documentCounts(backend, await read.inPeriod(backend, args))),
   );
 
   register(

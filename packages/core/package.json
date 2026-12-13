@@ -1,6 +1,6 @@
 {
   "name": "@ekwo-ai/core",
-  "version": "0.34.0",
+  "version": "0.36.0",
   "description": "TypeScript row types and a typed Supabase client for the Ekwo OS accounting schema.",
   "keywords": [
     "accounting",
@@ -48,22 +48,24 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@ekwo-ai/camt053": "^0.34.0",
-    "@ekwo-ai/cfonb120": "^0.34.0",
-    "@ekwo-ai/coda": "^0.34.0",
-    "@ekwo-ai/csv-statement": "^0.34.0",
-    "@ekwo-ai/factur-x": "^0.34.0",
-    "@ekwo-ai/fec": "^0.34.0",
-    "@ekwo-ai/fr-ereporting": "^0.34.0",
-    "@ekwo-ai/invoice-pdf": "^0.34.0",
-    "@ekwo-ai/journal-items": "^0.34.0",
-    "@ekwo-ai/journal-report": "^0.34.0",
-    "@ekwo-ai/myinvois": "^0.34.0",
-    "@ekwo-ai/peppol-ubl": "^0.34.0",
-    "@ekwo-ai/transaction-journal": "^0.34.0",
-    "@ekwo-ai/trial-balance": "^0.34.0",
-    "@ekwo-ai/verifactu": "^0.34.0",
-    "@ekwo-ai/xaf": "^0.34.0"
+    "@ekwo-ai/aeat-ubl": "^0.36.0",
+    "@ekwo-ai/camt053": "^0.36.0",
+    "@ekwo-ai/cfonb120": "^0.36.0",
+    "@ekwo-ai/coda": "^0.36.0",
+    "@ekwo-ai/csv-statement": "^0.36.0",
+    "@ekwo-ai/factur-x": "^0.36.0",
+    "@ekwo-ai/fatturapa": "^0.36.0",
+    "@ekwo-ai/fec": "^0.36.0",
+    "@ekwo-ai/fr-ereporting": "^0.36.0",
+    "@ekwo-ai/invoice-pdf": "^0.36.0",
+    "@ekwo-ai/journal-items": "^0.36.0",
+    "@ekwo-ai/journal-report": "^0.36.0",
+    "@ekwo-ai/myinvois": "^0.36.0",
+    "@ekwo-ai/peppol-ubl": "^0.36.0",
+    "@ekwo-ai/transaction-journal": "^0.36.0",
+    "@ekwo-ai/trial-balance": "^0.36.0",
+    "@ekwo-ai/verifactu": "^0.36.0",
+    "@ekwo-ai/xaf": "^0.36.0"
   },
   "peerDependencies": {
     "@supabase/supabase-js": "^2.0.0"

@@ -136,6 +136,10 @@ Each item is done when its evidence is published where it says.
   balance, tax return and financial statements after the upgrade (promise 4).
   *Evidence: one entry per version in [`releasing.md`](releasing.md), under the
   end-to-end run.*
+  Where it stands: on 12 December 2026 every release on npm, `0.4.1` to
+  `0.34.0`, installed and upgraded to `main`, all green. Open: the tags before
+  `0.4.1`, the comparison of books kept under the previous release, and the
+  same runs on the release candidate's commit.
 - [ ] **C. The full end-to-end run for every kind of tax.** The end-to-end
   run against a real project — install or upgrade, sign in through Supabase
   Auth, open a year, post a sale and a purchase through PostgREST, the tax
@@ -153,6 +157,9 @@ Each item is done when its evidence is published where it says.
   10,000 and at 100,000 documents on a real hosted project, as the owner over
   SQL and as a member over PostgREST, each inside its budget.
   *Evidence: the report and its findings in [`load.md`](load.md).*
+  Where it stands: measured on 12 December 2026. At 10,000 documents eleven
+  of the twelve reads are inside their budget; at 100,000 seven are over,
+  contact suggestions through the API first among them.
 - [ ] **E. Every export validated by the official tools of its format.**
   For each format family Ekwo writes, the file produced from a pack's golden
   year passes the validator its publisher provides:

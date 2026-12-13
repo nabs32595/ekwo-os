@@ -108,8 +108,9 @@ the payment or the next declaration clears them.
   pays the price to the seller and the VAT directly to the Treasury — a
   three-party shape no posting of this core expresses; see
   [`docs/international.md`](../../docs/international.md#what-an-international-core-needs-and-does-not-have).
-- **Real-time clearance through the Sistema di Interscambio.** See
-  "E-invoicing" below.
+- **The transmission to the Sistema di Interscambio.** The pack declares
+  the clearance and Ekwo writes the file; sending it through an accredited
+  channel is a transport's. See "E-invoicing" below.
 - **The regime forfettario** (flat-rate scheme for small businesses, legge
   190/2014, art. 1, commi 54-89): a substitute income tax with no VAT
   charged on sales, a property of the taxpayer this pack's single chart does
@@ -156,16 +157,50 @@ written that could land after the legal date in some years.
 
 B2B and B2C electronic invoicing through the Sistema di Interscambio (SdI)
 has been mandatory since 1 January 2019 (legge 205/2017, art. 1, commi
-909-910, amending D.Lgs. 127/2015). But `einvoicing.profile` and
-`mandatory_from` are left null all the same. The SdI does not
-exchange an EN 16931 profile between two parties in the sense the format
-asks about: it is the state's own **clearance** step — the invoice (in the
-FatturaPA format) is validated, sealed and delivered by the Agenzia delle
-Entrate, or rejected, and no brick of `packages/formats/` generates,
-validates or transmits one today. Declaring a profile would say the
-opposite of that. `vat_scheme` is `0211` (AGID's Peppol Italia scheme for
-the partita IVA); `party_scheme` is null because the domestic Codice
-Destinatario is a seven-character SdI address, not an ISO 6523 identifier.
+909-910, amending D.Lgs. 127/2015, art. 1). The SdI is the state's own
+**clearance** step: it gives every file its identifier, checks it, and
+either delivers it to the recipient or rejects it (notifica di scarto).
+
+Since version 0.4.0 the pack says so in the shape the core reads:
+
+- **`einvoicing.profile` is `fatturapa`**, `mandatory_from` 2019-01-01,
+  `obligation` `mandatory`. The file is written by
+  [`@ekwo-ai/fatturapa`](../../packages/formats/fatturapa/): FPR12 to a
+  private party, FPA12 to the office of a public administration, TD01 for
+  an invoice and TD04 for a credit note, under schema 1.2.4 and the
+  Specifiche tecniche operative del formato 1.5 (20 November 2026), with
+  every check of the SdI's Elenco dei controlli 2.1 it can read on the file.
+- **`einvoicing.fiscalisation`** is a clearance regime, format `fatturapa`:
+  `verification` `none` — the invoice carries no link or QR code to the
+  SdI — and one file at a time to the authority's service. A delivered
+  invoice is not cancelled at the SdI but corrected by a credit note; the
+  15-day acceptance or refusal a public administration may send on an FPA12
+  invoice (notifica di esito committente) is not modelled.
+- **`tax_attributes`** give each zero-rate sale code its Natura —
+  `IT-S-EXP` N3.1, `IT-S-ICG` N3.2, `IT-S-ICS` N2.1, `IT-S-EXE` N4,
+  `IT-S-RC-EDIL` N6.3, `IT-S-RC-PULIZIE` N6.7 — and every sale code
+  `fatturapa_regime_fiscale` RF01, the ordinary regime, the only one this
+  pack books.
+- **The identifiers the SdI reads** are kept on the company and on the
+  contact (`identifiers`), by scheme: `CF` the Codice Fiscale, `SDI` the
+  Codice Destinatario (seven characters, or the six of a public
+  administration's Codice Ufficio, which makes the file FPA12), `PEC` the
+  certified e-mail address an invoice is delivered to under the Codice
+  Destinatario 0000000. The partita IVA is the VAT number. `vat_scheme` is
+  `0211` (AGID's Peppol Italia scheme for the partita IVA; `0210` is the
+  Codice Fiscale); `party_scheme` stays null because a Codice Destinatario
+  and a PEC address are not ISO 6523 identifiers.
+
+Sources: the Specifiche tecniche operative del formato 1.5 and the schema
+1.2.4 (`fatturapa-formato`), the Specifiche tecniche relative al Sistema di
+Interscambio 1.8.5 and the Elenco dei controlli 2.1 (`sdi-specifiche-tecniche`),
+all of 20 November 2026, consulted on 12 December 2026.
+
+**What it does not do yet**: send the file (SDICoop, SDIFTP or PEC, each an
+accreditation of the transmitter), sign it (mandatory for FPA12), read the
+SdI's receipts back, or write what this pack does not book — split payment
+(scissione dei pagamenti, EsigibilitaIVA `S`), withholding tax, stamp duty,
+and the self-invoicing document types TD16 to TD29 for purchases.
 
 ## What a reviewer should look at first
 

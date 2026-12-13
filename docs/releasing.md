@@ -107,7 +107,85 @@ that reaches the tag is complete.
    several packs, including ones with a non-calendar year and a non-monthly
    return.
 
-   **The last run: 11 October 2026, for `0.12.2`**, on a throwaway project
+   **The last run: 12 December 2026, on `main` after `0.34.0`** (293 socle
+   migrations, pack `be` 1.27.0), on a throwaway project in `eu-central-1`
+   (Postgres 17.12, session pooler `aws-0`), deleted afterwards, `--reset`
+   between runs. BE (`default` chart, `fr`), upgraded in turn from every
+   release published on npm, `0.4.1` to `0.34.0` — forty runs, one at a time:
+
+   | Upgraded from | Migrations it held | Pending, applied by `ekwo migrate` | `ekwo migrate` | Pack `be` | Steps | Run |
+   |---|---|---|---|---|---|---|
+   | `0.4.1` | 116 | 233 | 175 s | 1.14.0 to 1.27.0 | 22, all green | 450 s |
+   | `0.5.0` | 124 | 209 | 232 s | 1.15.0 to 1.27.0 | 22, all green | 538 s |
+   | `0.6.0` | 126 | 207 | 188 s | 1.15.0 to 1.27.0 | 22, all green | 491 s |
+   | `0.7.0` | 129 | 204 | 334 s | 1.15.0 to 1.27.0 | 22, all green | 627 s |
+   | `0.8.0` | 136 | 196 | 186 s | 1.15.0 to 1.27.0 | 22, all green | 576 s |
+   | `0.9.0` | 138 | 194 | 160 s | 1.15.0 to 1.27.0 | 22, all green | 470 s |
+   | `0.10.0` | 145 | 185 | 171 s | 1.17.0 to 1.27.0 | 22, all green | 523 s |
+   | `0.11.0` | 154 | 172 | 265 s | 1.17.0 to 1.27.0 | 22, all green | 622 s |
+   | `0.11.1` | 156 | 170 | 279 s | 1.17.0 to 1.27.0 | 22, all green | 737 s |
+   | `0.12.0` | 158 | 167 | 165 s | 1.18.0 to 1.27.0 | 22, all green | 700 s |
+   | `0.12.1` | 162 | 163 | 387 s | 1.18.0 to 1.27.0 | 22, all green | 757 s |
+   | `0.12.2` | 168 | 156 | 236 s | 1.18.0 to 1.27.0 | 22, all green | 658 s |
+   | `0.13.0` | 174 | 150 | 179 s | 1.20.0 to 1.27.0 | 22, all green | 559 s |
+   | `0.14.0`, built from its tag | 182 | 141 | 144 s | 1.21.0 to 1.27.0 | 22, all green | 480 s |
+   | `0.15.0` | 192 | 129 | 174 s | 1.21.0 to 1.27.0 | 22, all green | 531 s |
+   | `0.15.1` | 194 | 127 | 177 s | 1.21.0 to 1.27.0 | 22, all green | 620 s |
+   | `0.16.0` | 196 | 124 | 145 s | 1.21.0 to 1.27.0 | 22, all green | 508 s |
+   | `0.17.0` | 206 | 113 | 139 s | 1.21.0 to 1.27.0 | 22, all green | 504 s |
+   | `0.18.0` | 207 | 112 | 165 s | 1.21.0 to 1.27.0 | 22, all green | 530 s |
+   | `0.19.0` | 212 | 106 | 133 s | 1.22.0 to 1.27.0 | 22, all green | 490 s |
+   | `0.20.0` | 216 | 102 | 132 s | 1.23.0 to 1.27.0 | 22, all green | 490 s |
+   | `0.21.1` | 220 | 97 | 129 s | 1.23.0 to 1.27.0 | 22, all green | 535 s |
+   | `0.21.2` | 221 | 96 | 131 s | 1.23.0 to 1.27.0 | 22, all green | 518 s |
+   | `0.21.3` | 221 | 96 | 124 s | 1.23.0 to 1.27.0 | 22, all green | 511 s |
+   | `0.22.0` | 223 | 94 | 128 s | 1.23.0 to 1.27.0 | 22, all green | 518 s |
+   | `0.23.0` | 225 | 92 | 129 s | 1.23.0 to 1.27.0 | 22, all green | 541 s |
+   | `0.24.0` | 227 | 90 | 121 s | 1.23.0 to 1.27.0 | 22, all green | 548 s |
+   | `0.24.1` | 227 | 90 | 130 s | 1.23.0 to 1.27.0 | 22, all green | 544 s |
+   | `0.25.0` | 236 | 78 | 125 s | 1.25.0 to 1.27.0 | 22, all green | 552 s |
+   | `0.25.2` | 236 | 78 | 124 s | 1.25.0 to 1.27.0 | 22, all green | 552 s |
+   | `0.26.0` | 245 | 60 | 118 s | 1.25.0 to 1.27.0 | 22, all green | 552 s |
+   | `0.27.0` | 246 | 58 | 115 s | 1.25.0 to 1.27.0 | 22, all green | 548 s |
+   | `0.28.0` | 266 | 29 | 101 s | 1.26.0 to 1.27.0 | 22, all green | 542 s |
+   | `0.29.0` | 266 | 29 | 105 s | 1.26.0 to 1.27.0 | 22, all green | 549 s |
+   | `0.30.0` | 268 | 27 | 106 s | 1.26.0 to 1.27.0 | 22, all green | 595 s |
+   | `0.31.0` | 270 | 24 | 104 s | 1.26.0 to 1.27.0 | 22, all green | 540 s |
+   | `0.32.0` | 276 | 18 | 103 s | 1.26.0 to 1.27.0 | 22, all green | 544 s |
+   | `0.32.1` | 279 | 15 | 101 s | 1.26.0 to 1.27.0 | 22, all green | 550 s |
+   | `0.33.0` | 284 | 10 | 101 s | 1.26.0 to 1.27.0 | 22, all green | 715 s |
+   | `0.34.0` | 290 | 3 | 99 s | at 1.27.0 | 35, all green, with the load paths at 10,000 documents | 757 s |
+
+   What the run found:
+
+   - **Every published release upgrades to `main` in one `ekwo migrate`**, up
+     to 233 migrations at once from `0.4.1`, and the installation then posts,
+     declares, closes and re-opens a year.
+   - **`ekwo-os@0.14.0` does not start from npm**: `@ekwo-ai/verifactu@0.14.0`
+     was published without its `dist` directory, so the CLI stops on
+     `ERR_MODULE_NOT_FOUND` before it reaches a database. An installation made
+     from that release at the time upgrades like the others — the run above
+     used a build of the `v0.14.0` tag. `0.15.0` carries the complete package.
+   - **The script had stopped following the schema.** Its previous run was for
+     `0.12.2`; since `0.22.0` the socle lives in its own schema, and the first
+     run of the day stopped on a missing relation. The script now resolves the
+     schema the way the CLI does, and sends it to PostgREST with each call,
+     which needs that schema in the project's exposed schemas.
+   - **A new project needs room for forty installs.** The smallest compute
+     size and the 8 GB disk a project starts with went read-only part of the
+     way; the runs above used Medium compute and a 30 GB disk.
+   - `ekwo init` and its idempotent second run take about 100 s each on a
+     hosted project, most of a run that upgrades a recent release.
+
+   This run checks that each release installs, upgrades and then keeps books.
+   It does not yet keep books under the previous release and compare the trial
+   balance, the tax return and the statements across the upgrade, which proof
+   B of [`road-to-1.0.md`](road-to-1.0.md) asks for. One pack ran, so the
+   other kinds of tax, the non-calendar year and `--multi-country` of the
+   October runs were not replayed. The load paths at 10,000 and 100,000
+   documents are in [`load.md`](load.md#on-a-real-project).
+
+   The run before, on 11 October 2026, for `0.12.2`, on a throwaway project
    in `eu-central-1` (Postgres 17.11, session pooler `aws-1`), deleted
    afterwards, `--reset` between runs. BE (`default` chart, `fr`), FR (`fr`),
    GB (year opening 1 April), EE (`et`), LU (`fr`, quarterly), SG, ZA

@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **What a writer of another specification of EN 16931 in UBL builds on.**
+  `buildModel()`, `check()`, `writeUbl()` and the exact decimal arithmetic are
+  exported, with the types of the model, so that a national extension — a
+  CIUS or an extension a tax administration publishes — writes its file from
+  the same model, in the same order of the schema, checked by the same rules
+  of the standard, and adds only what its specification adds. `writeUbl()`
+  takes the identifiers the file declares (BT-24, BT-23), Peppol BIS Billing
+  3.0 by default. The model gains optional parts this package never fills
+  and the writer prints only where they are given: `cbc:CopyIndicator`,
+  additional documents (BG-24), item properties (BG-32), the tax schemes of
+  a party written otherwise than as its VAT identifier (BT-32), and the
+  `schemeID` of the payment account (BT-84). `typeCode` is a string, so that
+  an extension may correct an invoice with an invoice (384).
+  `Specification.rateOutsideScope` writes the rate of zero of a group and a
+  line outside the scope of VAT, for an extension that makes the rate of
+  every group mandatory. A file of Peppol BIS Billing 3.0 is written byte
+  for byte as before.
+
 ### Changed
 - **A document wholly outside the scope of VAT is written without VAT
   identifiers.** Where every line is in category O, the file carries neither

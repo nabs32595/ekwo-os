@@ -9,7 +9,70 @@ somewhere has already run it.
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-12
+
 ### Added
+
+- **The Italian FatturaPA** (`@ekwo-ai/fatturapa`, profile `fatturapa`,
+  pack `it` 0.4.0). A new brick writes the file the Sistema di Interscambio
+  clears for a posted invoice (TD01) or credit note (TD04) — FPR12 to a
+  private party, FPA12 to the office of a public administration — under
+  schema 1.2.4 and the Specifiche tecniche operative del formato 1.5
+  (20 November 2026), named under the SdI convention (Specifiche tecniche
+  SdI 1.8.5), and names every check of the Elenco dei controlli 2.1 that
+  reads the file alone by its SdI error code. The Italian pack declares the
+  profile, mandatory from 1 January 2019, and the SdI as a clearance regime
+  of `einvoicing.fiscalisation`; its zero-rate sale codes carry their Natura
+  (N3.1, N3.2, N2.1, N4, N6.3, N6.7) and every sale code the RegimeFiscale
+  RF01, as `tax_attributes`. The Codice Fiscale, the Codice Destinatario and
+  the PEC address are identifiers of the company and of the contact (`CF`,
+  `SDI`, `PEC`). No migration, no change to the module; the signature and
+  the transmission through an accredited channel (SDICoop, SDIFTP, PEC) are
+  a transport's.
+- **The Spanish B2B electronic invoice** (`@ekwo-ai/aeat-ubl`, profile
+  `aeat-ubl`). A new brick writes the invoice of the public e-invoicing
+  solution of the AEAT, annex I of Orden HAC/1028/2026 (BOE 5 October 2026):
+  EN 16931 in UBL, extended by the public solution, version 1.0.0. A credit
+  note is a corrected invoice of type 384, by difference, its amounts with
+  the sign turned; the parties are named by their NIF; every line carries its
+  regime key; the copy indicator, the fiscal QR code and the type of a
+  correction are written where they are given. Every rule broken comes back
+  by the identifier the AEAT publishes — the rules of EN 16931, then the
+  `BR-ES-*` business rules of annex I (v0.1, 19 November 2026) and the
+  `SPFE-*` business errors. A Spanish company now validates and issues its
+  invoices instead of being refused with `format_without_brick`; a credit
+  note issued from the books names `SPFE-CORE-51` until its header says why
+  it corrects (R1 to R4), which the books do not record. The brick builds on
+  `@ekwo-ai/peppol-ubl`, which exports its model, its writer and its rules
+  for a writer of an extension of EN 16931, and writes every Peppol file as
+  before; it is the first brick to depend on another, and
+  `tests/formats.test.ts` lets a brick import exactly the bricks it lists.
+  No table, no migration.
+- **The connectors, in one list** (`docs/compatibility.md`). The page of the
+  exports `ekwo import` reads now lists every integration, available or
+  planned: the banks read through their API, the electronic invoicing
+  standards and the Peppol access points, the MCP server and the Claude
+  connector, and the read-and-write connections to other accounting software
+  that are coming. Each line names its brick, the provider's own page and one
+  state — available, operated by Ekwo Cloud, or planned with no date.
+
+- **What the DES file was validated against** (`@ekwo-ai/des`). Its README
+  gains a *Validated against* section: no XSD is published, so the table of
+  checks of the customs cahier des charges was transcribed into one, and the
+  file of the French golden year passes it.
+
+- **What the eCDF file was validated against** (`@ekwo-ai/ecdf`). Its
+  README gains a *Validated against* section: the file of the Luxembourg
+  golden year passes the published schema, unmodified, with `xmlschema`.
+
+- **The bytes of a FEC** (`@ekwo-ai/fec`, `encodeFec()`). The file is
+  written in ISO 8859-15 by default, one of the character sets article
+  A. 47 A-1 of the Livre des procédures fiscales lists; a dash or a curly
+  quote outside it becomes its plain equivalent, any other character is
+  refused by name. The golden year of the French pack carried an em dash in
+  an account label, which a UTF-8 file kept. Its README gains a *Validated
+  against* section: the file checked against the specification and the
+  controls of the DGFiP tester, whose Windows build could not run here.
 
 - **The French e-reporting of a period** (`@ekwo-ai/fr-ereporting`,
   `fiscalReport()`, `ekwo einvoice report`, `einvoicing_report`). A new brick
@@ -27,6 +90,62 @@ somewhere has already run it.
   views and the payments' matchings, and records and sends nothing. No table,
   no migration: the cadence stays in the pack, the carrier is the user's to
   name, and the sending is a transport's.
+
+- **The documents counted month by month, and the customers invoiced in
+  each month** (`20261212070000_documents_are_counted_by_month`).
+  `document_counts_by_month(company, from, to)` answers, in the row shape of
+  `financial_analysis_by_month()`, how many documents of each type and
+  status are dated in each month of the range — the status a quote or an
+  order has by `quote_status()`, `cancelled`, `overdue` for an invoice still
+  owed past its due date by the rule of `owed_on_documents()`, the payment
+  state otherwise, read today — and how many distinct customers the sale
+  invoices posted in each month name, 0 in a month with none. Drafts are in
+  no row. It reads as the caller, refused by name without `documents.read`:
+  a steering screen counts in the database what it counted in the browser.
+
+- **The recurring revenue of the contracts in force** (module `contracts`,
+  `20261212071000_contracts_recurring_revenue`; `@ekwo-ai/mcp`
+  `contracts_recurring_revenue`). `contracts.recurring_revenue(company, on)`
+  answers the annual recurring revenue of the sale contracts in force on a
+  day — today by default — and its monthly twelfth: each schedule's
+  quantity × unit price brought to twelve months by its frequency (52
+  weeks, 12 months, 4 quarters, 1 year), before tax, from its first period
+  to the end of the period that starts on its `until`. A schedule that
+  issues once is left out. A quantity or a price an amendment changes counts
+  from the day the amendment holds from: before it, as the latest earlier
+  amendment wrote it, or as the schedule invoiced it. Each currency on its
+  own rows, never converted: the module holds no rate. The same figure at
+  the end of the month of the day and of each of the twelve before it, in
+  the row shape of the other readings by month, so a chart traces the year.
+  A projection from the contracts, not revenue in the books. In force is
+  the one definition the parties under contract are counted by, now written
+  once in `contracts.in_force_span()`. The tool answers `available: false`,
+  never an error, where the module of the database does not have it yet.
+
+- **`document_counts` and `contracts_counts`, the same counts for an agent**
+  (`@ekwo-ai/mcp`). `document_counts` reads `document_counts_by_month()`
+  and `contracts_counts` reads `contracts.counts_by_month()`, so an agent
+  and a screen give the same figure from the same function. Both read, when
+  no period is given, the financial year that holds today from its first
+  day to today, as every report of the server does, and say the period
+  read; `document_counts` leaves drafts out. `document_counts` needs schema
+  0.36.0 and is refused by name below it (`SCHEMA_FEATURES.document_counts`);
+  `contracts_counts` is offered where the module is installed, and answers
+  `available: false` — never an error — where the module of the database
+  does not count yet. No command of the command line: the readings of an
+  overview have none.
+
+- **The contracts counted by state, and the parties under contract month by
+  month** (module `contracts`, `20261212070100_contracts_counted_by_month`).
+  `contracts.counts_by_month(company, from, to)` answers how many contracts
+  of each side are in each state and how many distinct parties they name —
+  on the sale side, the customers by contract state — and, for every month
+  of the range, how many parties have a contract in force on a day of it. A
+  contract is in force from its start, or its signature where it names no
+  start, to its end; running with no end, or renewed tacitly, it runs on;
+  one with neither a start nor a signature does not say when it began and is
+  in force in no month. Every contract is counted, where a screen reading
+  the list stopped at the five hundred it downloaded.
 
 - **The aged balance, read from a BI tool**
   (`20261211070000_reporting_open_amounts`, `docs/bi-tools.md`).
@@ -58,6 +177,75 @@ somewhere has already run it.
   lines still to reconcile, it is the `pending_bank_lines` of
   `portfolio_lines()`, the figure of a firm's cockpit. A key issued for the
   login reads it with `bank.read`.
+
+- **The real upgrade from every published release** (`docs/releasing.md`,
+  `docs/load.md`). The end-to-end run on a throwaway hosted project upgraded
+  every release on npm, `0.4.1` to `0.34.0`, to `main` in one `ekwo migrate`
+  each, then posted, declared, closed and re-opened a year: forty runs, all
+  green, with what they found. The six hot paths are timed at 10,000 and
+  100,000 documents on the same project, as the owner over SQL and as a
+  member over PostgREST, with the reads that are over budget.
+
+- **The refusals of the settlement and of two modules, named by tests**
+  (`tests/settlement_refusals.test.ts`). A payment booked twice, a matching
+  of more than a line has open, a paid amount keyed by hand, an opening line
+  without an account, and seven refusals of the modules `assets` (fixed
+  assets) and `tax` (corporate tax) are each asked and checked by their
+  code, and that nothing was written. No change to the schema or to any
+  package.
+
+### Changed
+
+- **The schema is 0.36.0** (`20261212100000_schema_version_0_36_0`); the floor
+  of the packages stays at 0.19.0. No 0.35.0 was released: this release
+  follows 0.34.0.
+
+- **Ending a contract asks for the day it ended** (module `contracts`,
+  `20261212090000_contracts_an_ended_contract_carries_its_end`). A contract
+  written into `expired` or `terminated` without `ends_on` — created over,
+  moved over, or over and its end taken away — is refused by name,
+  `contracts_end_date_needed`, by the trigger every writer passes, so
+  `upsert_contract()`, `amend()`, `contracts_upsert`, `contracts_amend` and
+  `ekwo contracts set` refuse it alike. An open-ended contract terminated
+  without its day was in force in no month, and the customers under contract
+  and the recurring revenue of the months before changed the day a customer
+  left; with its day, it is in force until then. A contract ended without its
+  day before this rule is not rewritten and is edited as it stands; the
+  readings find it in force in no month until it is given its `ends_on`.
+
+- **A line handed to an electronic invoicing brick names its tax.** The
+  issue path reads the tax that `document_line_items` already publishes for
+  each line, so a brick can tell which row of the tax summary a line belongs
+  to. The bricks that do not read it ignore it.
+
+- **The golden replay under Node 24 is a required job of the CI**, as it is
+  under Node 22: its four shards pass under Node 24.17.0.
+
+- **The texts that are not a pack's read for every country.** The opening of
+  `docs/languages.md`, `docs/packs.md` and the rules of `modules/README.md`
+  speak of a country and of `packs/<cc>/`, and the entry of 0.34.0 on the
+  obligations of the year says what a pack can declare rather than one pack's
+  forms.
+
+### Fixed
+
+- **Belgium: every prefix the annual accounts template writes is declared**
+  (`@ekwo-ai/xbrl-cbso`). `spu`, `bnf` and `gtd` were missing, so a filing
+  reporting 9905 carried `spu:m1` with no `xmlns:spu`, and Arelle on the NBB
+  taxonomy 26.0.15 rejected it; the generator now refuses a prefix it cannot
+  declare. The identities `22/27` and `28` of the fixed assets follow the
+  formula linkbase of `m01-f`, revaluation surpluses and write-downs
+  included. The README says what the file was validated against.
+
+- **The end-to-end run follows the socle into its own schema**
+  (`scripts/e2e-supabase.mjs`). The socle has lived in `ekwo` since 0.22.0
+  and the script still read `public`, so a run stopped at its first query
+  after the install. Every connection now puts the socle's schema first, found
+  by its marker as the command line finds it, PostgREST calls name it, and
+  `--reset` drops it with the rest.
+
+- **The MCP image builds the French e-reporting brick** (`Dockerfile`), which
+  the core depends on since the report of a period.
 
 ## [0.34.0] — 2026-12-08
 
@@ -102,9 +290,9 @@ somewhere has already run it.
   older installation keeps its calendar. `filed_by` says who among them files
   it, from a closed vocabulary of what a company records: absent, every
   company; `vat_identified`, a company that records a VAT number
-  (`tax_report_templates.filed_by`). Belgium declares the deposit of the
-  annual accounts and the annual customer listing, filed by the companies
-  identified for VAT (pack 1.27.0).
+  (`tax_report_templates.filed_by`). A pack declares so the deposit of the
+  annual accounts on the company's financial year, or a yearly listing that
+  only the companies identified for VAT file.
 - **The books, read from a BI tool** (`20261207160216_reporting_views`,
   `budgets` `20261207160217_budgets_reporting_lines`, `docs/bi-tools.md`).
   Six read-only views in `ekwo` — `reporting_entry_lines`,
